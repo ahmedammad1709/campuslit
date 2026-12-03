@@ -1,0 +1,56 @@
+<div id="pageHeading"><h1 id="pageTitle_h1" class="text-left"><span id="pageTitle_icon" class="fas fa-user"></span>Profile Information</h1></div>
+<div class="container-fluid"><div id="pageAlerts_up"></div>
+<style>
+.sp { --sp-line: #e1e6ec; --sp-mute: #6b7785; --sp-text: #1f2a36; --sp-accent: #2c5d8f; color: var(--sp-text); }
+				.sp-note { display: flex; gap: 10px; align-items: flex-start; background: #f2f5f1; border: 1px solid #d5ddd3; border-left: 4px solid #788d76; border-radius: 8px; padding: 10px 14px; margin-top: 16px; color: #3f4f3e; }
+				.sp-note .glyphicon { margin-top: 2px; }
+				.sp-hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 24px; background: linear-gradient(135deg, #788d76 0%, #64817c 55%, #4a86c0 100%); color: #fff; border-radius: 14px; padding: 24px 26px; margin-bottom: 18px; box-shadow: 0 6px 18px rgba(16, 38, 64, .18); }
+				.sp-hero::before, .sp-hero::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .07); pointer-events: none; }
+				.sp-hero::before { width: 260px; height: 260px; right: -80px; top: -110px; }
+				.sp-hero::after { width: 160px; height: 160px; right: 120px; bottom: -100px; }
+				.sp-hero > * { position: relative; z-index: 1; }
+				.sp-photo { flex: none; display: block; width: 120px; height: 145px; object-fit: cover; border-radius: 10px; border: 4px solid rgba(255, 255, 255, .92); background: #e8eef5; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+				.sp-hero h2 { margin: 0 0 4px; font-size: 24px; font-weight: 600; color: #fff; }
+				.sp-hero .sp-sub { color: rgba(255, 255, 255, .85); margin-bottom: 4px; }
+				.sp-hero .sp-sub .glyphicon { margin-right: 6px; opacity: .85; }
+				.sp-hero .sp-sub + .sp-chips { margin-top: 10px; }
+				.sp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+				.sp-chip { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); border-radius: 99px; padding: 3px 11px; font-size: 12px; color: #fff; }
+				.sp-chip b { font-weight: 600; }
+				.sp-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 3px 12px; font-size: 12px; font-weight: 600; letter-spacing: .3px; color: #fff; border: 1px solid rgba(255, 255, 255, .35); }
+				.sp-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .9; }
+				.sp-status-active { background: #1e8e5a; }
+				.sp-status-info { background: #2f6fb0; }
+				.sp-status-warning { background: #c47f12; }
+				.sp-status-danger { background: #c0392b; }
+				.sp-field dd .sp-status { border: 0; }
+				.sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+				.sp-card { background: #fff; border: 1px solid var(--sp-line); border-radius: 12px; box-shadow: 0 1px 3px rgba(16, 38, 64, .06); overflow: hidden; transition: box-shadow .2s ease, transform .2s ease; }
+				.sp-card:hover { box-shadow: 0 6px 16px rgba(16, 38, 64, .1); transform: translateY(-1px); }
+				.sp-card-wide { grid-column: 1 / -1; }
+				/* Same green as the dashboard panel headers / student portal top bar */
+				.sp-card h3 { margin: 0; padding: 11px 16px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: #fff; background: #788d76; border-bottom: 1px solid #6c8069; }
+				.sp-card h3 .glyphicon { margin-right: 6px; }
+				.sp-fields { margin: 0; padding: 4px 16px; }
+				.sp-field { display: grid; grid-template-columns: 160px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #edf0f4; }
+				.sp-field:last-child { border-bottom: 0; }
+				.sp-field dt { font-weight: 400; color: var(--sp-mute); }
+				.sp-field dd { margin: 0; font-weight: 600; word-break: break-word; }
+				.sp-field dd .sp-action { font-weight: 400; font-size: 12px; margin-left: 6px; }
+				.sp-field dd .text-muted { font-weight: 400; margin-top: 4px; }
+				@media (max-width: 991px) { .sp-grid { grid-template-columns: 1fr; } }
+				@media (max-width: 520px) {
+					.sp-hero { flex-direction: column; text-align: center; }
+					.sp-chips { justify-content: center; }
+					.sp-field { grid-template-columns: 1fr; gap: 2px; }
+				}
+</style>
+<div class="sp">
+  <div class="sp-hero"><img title="Photo" class="sp-photo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Student Photo"><div><h2>AYESHA KHAN</h2><div class="sp-sub"><span class="glyphicon glyphicon-education"></span>Bachelor of Software Engineering</div><div class="sp-sub"><span class="glyphicon glyphicon-envelope"></span>02-000000-000@student.bahria.edu.pk</div><div class="sp-chips"><span class="sp-status sp-status-active">Active</span><span class="sp-chip">Enrollment: <b>02-000000-000</b></span><span class="sp-chip">Program: <b>BSE[4]</b></span><span class="sp-chip">Intake: <b>Fall-2024</b></span></div></div></div>
+  <div class="sp-grid">
+    <section class="sp-card"><h3><span class="glyphicon glyphicon-education"></span>Academic Information</h3><dl class="sp-fields"><div class="sp-field"><dt>Enrollment</dt><dd>02-000000-000</dd></div><div class="sp-field"><dt>Registration No.</dt><dd>00000</dd></div><div class="sp-field"><dt>Program</dt><dd>BSE[4]</dd></div><div class="sp-field"><dt>Department</dt><dd>Software Engineering</dd></div><div class="sp-field"><dt>Institute</dt><dd>Bahria University Sample Campus</dd></div><div class="sp-field"><dt>Degree Duration</dt><dd>4 Years</dd></div><div class="sp-field"><dt>Status</dt><dd><span class="sp-status sp-status-active">Active</span></dd></div></dl></section>
+    <section class="sp-card"><h3><span class="glyphicon glyphicon-user"></span>Personal Information</h3><dl class="sp-fields"><div class="sp-field"><dt>Name</dt><dd>AYESHA KHAN</dd></div><div class="sp-field"><dt>Father Name</dt><dd>SAMPLE FATHER</dd></div><div class="sp-field"><dt>Mobile No.</dt><dd>0300-0000000</dd></div><div class="sp-field"><dt>University Email</dt><dd>02-000000-000@student.bahria.edu.pk</dd></div><div class="sp-field"><dt>Personal Email</dt><dd>sample@example.com<span class="sp-action"> <a href="#"><span class="fas fa-edit"></span>Update</a> </span></dd></div><div class="sp-field"><dt>LinkedIn Profile</dt><dd>https://www.linkedin.com/in/sample/<span class="sp-action"> <a href="#"><span class="fas fa-edit"></span>Update</a> </span></dd></div></dl></section>
+    <section class="sp-card sp-card-wide"><h3><span class="glyphicon glyphicon-home"></span>Address</h3><dl class="sp-fields"><div class="sp-field"><dt>Current Address</dt><dd>HOUSE 0, SAMPLE STREET, SAMPLE CITY</dd></div><div class="sp-field"><dt>Permanent Address</dt><dd>HOUSE 0, SAMPLE STREET, SAMPLE CITY</dd></div></dl></section>
+  </div>
+  <div class="sp-note"><span class="glyphicon glyphicon-info-sign"></span><div><strong>Note!</strong> Sample text. To change your personal details, contact the sample office.</div></div>
+</div></div>

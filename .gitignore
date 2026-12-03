@@ -26,3 +26,7 @@ __pycache__/
 
 # real screenshots of a signed-in portal, used only for the update video
 video/shots/
+
+# saved real portal pages (names, enrolment numbers): never committed
+cms_changes/
+CMS - Bahria University.html

@@ -292,10 +292,62 @@
       const first = slots.indexOf('1'), last = slots.lastIndexOf('1');
       if (first < 0) return null;
       const d = ev.data || {};
-      return { day: Number(ev.weekDay), start: Math.round(first * step), end: Math.round((last + 1) * step), title: d.courseTitle || d.shortCourseTitle || '', short: d.shortCourseTitle || d.courseTitle || '', room: d.roomName || '', building: d.buildingAlias || d.buildingName || '', teacher: d.facultyMemberName || '', teacherShort: d.shortFacultyMemberName || d.facultyMemberName || '', klass: d.className || '', lab: /\blab\b/i.test(d.courseTitle || '') };
+      return { day: Number(ev.weekDay) === 7 ? 0 : Number(ev.weekDay), mine: !!d.registered, start: Math.round(first * step), end: Math.round((last + 1) * step), title: d.courseTitle || d.shortCourseTitle || '', short: d.shortCourseTitle || d.courseTitle || '', room: d.roomName || '', building: d.buildingAlias || d.buildingName || '', teacher: d.facultyMemberName || '', teacherShort: d.shortFacultyMemberName || d.facultyMemberName || '', klass: d.className || '', lab: /\blab\b/i.test(d.courseTitle || '') };
     }).filter(e => e && Number.isInteger(e.day) && e.day >= 0 && e.day <= 6);
-    if (!events.length) return null;
-    return { semester: data.semester || '', step, events };
+    // When the page lists every section the student may register (cross-section registration), the sections flagged registered are the student's own: the portal itself counts only those.
+    const own = events.some(e => e.mine) ? events.filter(e => e.mine) : events;
+    if (!own.length) return null;
+    return { semester: data.semester || '', step, events: own };
+  }
+  // ---------- "Download": the week grid as a PNG picture or a one-page PDF, drawn here in the colours of the chosen theme (see ttexport.js). Nothing leaves the page. ----------
+  const TX = () => globalThis.BahriaTtExport || null;
+  function saveBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a'); link.href = url; link.download = name; link.style.display = 'none';
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  function downloadTools(schedule, used, from, to) {
+    const lib = TX(); if (!lib || !used.length || !(to > from)) return null;
+    const NS = 'http://www.w3.org/2000/svg';
+    const group = make('div', 'bs-tt-dl'); group.setAttribute('role', 'group'); group.setAttribute('aria-label', 'Download the time table');
+    const button = make('button', 'bs-tt-dlbtn'); button.type = 'button';
+    const icon = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+    icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('width', '17'); icon.setAttribute('height', '17'); icon.setAttribute('aria-hidden', 'true'); icon.setAttribute('focusable', 'false');
+    path.setAttribute('d', 'M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14'); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor'); path.setAttribute('stroke-width', '2.3'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+    icon.append(path);
+    const label = make('span', 'bs-tt-dltext', 'Download'); button.append(icon, label);
+    const select = make('select', 'bs-tt-dlfmt'); select.setAttribute('aria-label', 'File type');   // no name: if the page's own form is ever submitted, this does not go with it
+    [['png', 'PNG'], ['pdf', 'PDF']].forEach(([value, text]) => { const o = document.createElement('option'); o.value = value; o.textContent = text; select.append(o); });
+    const status = make('span', 'bs-tt-dlstatus'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+    group.append(button, select, status);
+    const hours = events => events.reduce((sum, e) => sum + (e.end - e.start), 0) / 60;
+    const model = () => ({
+      title: 'Time Table',
+      meta: [schedule.semester, schedule.events.length + ' classes · ' + (Number.isInteger(hours(schedule.events)) ? hours(schedule.events) : hours(schedule.events).toFixed(1)) + ' hrs a week'].filter(Boolean).join('   ·   '),
+      days: used.map(d => DAYS[d].slice(0, 3)), from, to, hours: (() => { const h = []; for (let m = from; m < to; m += 60) h.push(hourLabel(m)); return h; })(),
+      events: schedule.events.map(e => ({ row: used.indexOf(e.day), start: e.start, end: e.end, title: e.short || e.title, room: e.room, time: span(e.start, e.end), teacher: e.teacherShort, lab: e.lab }))
+    });
+    let busy = false, timer = 0;
+    const say = (text, bad) => { clearTimeout(timer); label.textContent = text; status.textContent = text; group.dataset.state = bad ? 'bad' : text === 'Download' ? '' : 'busy'; if (text !== 'Download' && text !== 'Saving…') timer = setTimeout(() => say('Download'), 2600); };
+    async function run() {
+      if (busy) return; busy = true; say('Saving…');
+      try {
+        const root = document.documentElement, style = getComputedStyle(root), family = style.getPropertyValue('--bs-font').trim() || 'system-ui, "Segoe UI", sans-serif';
+        try { await Promise.all([document.fonts.load('800 40px ' + family), document.fonts.load('600 28px ' + family), document.fonts.load('700 28px ' + family)]); } catch (e) { /* the page font is only a nicety */ }
+        const canvas = document.createElement('canvas');
+        lib.draw(canvas, model(), lib.themeOf(style), family);
+        const kind = select.value === 'pdf' ? 'pdf' : 'png';
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, kind === 'pdf' ? 'image/jpeg' : 'image/png', 0.93));
+        if (!blob) throw new Error('no picture');
+        const out = kind === 'pdf' ? new Blob([lib.pdfFromJpeg(new Uint8Array(await blob.arrayBuffer()), lib.W, lib.H)], { type: 'application/pdf' }) : blob;
+        saveBlob(out, lib.fileName(schedule.semester, kind));
+        say('Saved ✓');
+      } catch (err) { say('Could not save', true); }
+      busy = false;
+    }
+    button.addEventListener('click', run);
+    return group;
   }
   // "Add to calendar": the classes on this page as a downloadable calendar file. Built here from the schedule the page already holds
   // and handed straight to the browser as a download. Nothing is uploaded. The only values read are the three choices in this panel.
@@ -464,8 +516,55 @@
     if (nextCard) wrap.append(nextCard);
     wrap.append(week, list);
     host.prepend(wrap);
+    // the download button sits at the right end of the "Time Table" heading row, in the theme's accent colour
+    const heading = document.getElementById('pageHeading');
+    if (heading && !heading.querySelector('.bs-tt-dl')) { const dl = downloadTools(schedule, used, from, to); if (dl) heading.append(dl); }
     mark(document.documentElement, 'data-bs-tt');
     if (store && store.local) store.local.get(VIEW_KEY).then(d => { if (d[VIEW_KEY] === 'week' || d[VIEW_KEY] === 'list') { wrap.dataset.view = d[VIEW_KEY]; Object.entries(buttons).forEach(([k, n]) => n.setAttribute('aria-pressed', String(k === d[VIEW_KEY]))); } }).catch(() => {});
+  }
+  // ---------- The portal's "Today" card, kept current ----------
+  // The portal draws that card once, when the page loads, and never again: "Up next", "In progress", "Done" and "2 of 3 classes remaining" go stale as the day goes on.
+  // Campuslit works them out again from the clock on this device and the times printed on the cards (the same rules the portal uses), every half minute and when the tab is shown again.
+  const TODAY_TIME = /(\d{1,2}):(\d{2})\s*(AM|PM)/gi;
+  function timesIn(text) {
+    const out = []; let m; TODAY_TIME.lastIndex = 0;
+    while ((m = TODAY_TIME.exec(String(text || '')))) { const h = Number(m[1]) % 12 + (/pm/i.test(m[3]) ? 12 : 0); if (m[1] <= 12 && Number(m[2]) < 60) out.push(h * 60 + Number(m[2])); }
+    return out;
+  }
+  const spanText = mins => { const h = Math.floor(mins / 60), m = mins % 60; return ((h ? h + 'h ' : '') + (m ? m + 'm' : (h ? '' : '0m'))).trim(); };
+  // rows: [{ start, end }] in minutes, in the order shown; minutes: the time now. Returns the state of every class and the line above the list.
+  function todayStates(rows, minutes) {
+    if (!Array.isArray(rows) || !rows.length || !Number.isFinite(minutes)) return null;
+    const upcoming = rows.find(r => r.start > minutes);
+    const states = rows.map(r => r.end <= minutes ? { state: 'done', text: 'Done' } : r.start <= minutes ? { state: 'now', text: 'In progress' } : r === upcoming ? { state: 'next', text: 'Up next · in ' + spanText(r.start - minutes) } : { state: '', text: '' });
+    const remaining = rows.filter(r => r.end > minutes).length;
+    return { states, remaining, subtitle: remaining ? remaining + ' of ' + rows.length + ' class' + (rows.length === 1 ? '' : 'es') + ' remaining' : 'All done for today' };
+  }
+  let todayTimer = 0, todayListening = false;
+  function refreshToday(at) {
+    const list = document.getElementById('ttToday'); if (!list) return;
+    const items = [...list.querySelectorAll(':scope > .tt-today-item')]; if (!items.length) return;   // "No classes today" has nothing to keep current
+    const now = at || new Date(), title = document.getElementById('ttTodayTitle'), sub = document.getElementById('ttTodaySub');
+    const rows = items.map(item => { const t = timesIn((item.querySelector('.tt-today-time') || {}).textContent); return { item, start: t[0], end: t[1] }; });
+    const say = text => { if (sub && sub.textContent !== text) sub.textContent = text; };
+    if (rows.some(r => !Number.isFinite(r.start) || !Number.isFinite(r.end))) return;   // not what was expected: leave the portal's own card alone
+    if (title && /^Today\s*·\s*\S/.test(title.textContent.trim()) && title.textContent.trim() !== 'Today · ' + DAYS[now.getDay()]) { say('A new day has begun. Reload the page to see today’s classes.'); return; }
+    const result = todayStates(rows, now.getHours() * 60 + now.getMinutes()); if (!result) return;
+    rows.forEach((r, i) => {
+      const { state, text } = result.states[i], pill = r.item.querySelector(':scope > .tt-pill');
+      r.item.classList.toggle('done', state === 'done'); r.item.classList.toggle('now', state === 'now');
+      if (!state) { if (pill) pill.remove(); return; }
+      const want = 'tt-pill tt-pill-' + state;
+      if (pill) { if (pill.className !== want) pill.className = want; if (pill.textContent !== text) pill.textContent = text; }
+      else { const p = document.createElement('span'); p.className = want; p.textContent = text; r.item.prepend(p); }
+    });
+    say(result.subtitle);
+  }
+  function todayLive() {
+    const first = document.querySelector('#ttToday > .tt-today-item'); if (!first) return;
+    if (!todayTimer) todayTimer = setInterval(() => { if (!document.hidden) refreshToday(); }, 30000);
+    if (!todayListening) { todayListening = true; document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); }); }
+    if (!first.hasAttribute('data-bs-live')) { mark(first, 'data-bs-live'); refreshToday(); }   // right away, and again after the portal redraws the card
   }
   // Plain-text statuses in table cells (Verified, Paid, Pending...) get a colour and a dot; the text itself is untouched.
   const STATUS = [
@@ -491,7 +590,7 @@
     // Each feature runs on its own: if one fails on an unexpected page, the others (and the page itself) carry on untouched.
     [markCurrent,
       () => document.querySelectorAll('#pageAlerts_up .alert').forEach(a => mark(a, 'role', 'alert')),
-      rail, mountResizer, dashboardAttendance, dashboardNext, attendancePage, statuses, timetable, landing, emblem
+      rail, mountResizer, dashboardAttendance, dashboardNext, attendancePage, statuses, timetable, todayLive, landing, emblem
     ].forEach(step => { try { step(); } catch (e) { /* ignore */ } });
     void root;
   }
@@ -500,7 +599,8 @@
     opened.splice(0).forEach(({ group, toggle }) => { group.classList.remove('in'); group.removeAttribute('aria-expanded'); group.removeAttribute('data-bs-opened'); if (toggle) { toggle.classList.add('collapsed'); toggle.setAttribute('aria-expanded', 'false'); } });
     owned.forEach(node => node.remove()); owned.clear();
     attrs.forEach((names, node) => names.forEach(name => node.removeAttribute(name))); attrs.clear();
+    clearInterval(todayTimer); todayTimer = 0;
     resizer = null; tip = null; document.documentElement.style.removeProperty('--bs-side');
   }
-  globalThis.BahriaCms = { mount, disable };
+  globalThis.BahriaCms = { mount, disable, todayStates, timesIn };
 })();

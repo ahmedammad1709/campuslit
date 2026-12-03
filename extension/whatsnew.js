@@ -4,6 +4,15 @@
   // One small record is kept in this browser when an update arrives ({ from, to }); the popup shows the news once, and closing it removes the record.
   const KEY = 'bahriaStudioNews';
   const RELEASES = Object.freeze([
+    Object.freeze({ version: '1.4.0', date: '4 December 2026', items: Object.freeze([
+      'The university redesigned the Time Table and Profile pages. Both are now in your theme’s colours again, with every text readable.',
+      'Today’s classes now sit right under the Time Table heading, and keep themselves up to date: Done, In progress, Up next and the classes-remaining count follow the clock.',
+      'Sunday classes now show on your time table, and when the portal lists sections you did not register for, only yours are shown.'
+    ]) }),
+    Object.freeze({ version: '1.3.4', date: '29 November 2026', items: Object.freeze([
+      'Download your time table as a PNG picture or a PDF: a button at the top of the Time Table page, in your theme\u2019s colour.',
+      'The university\u2019s sign-in page header is readable again in light themes. It had turned into a white bar with white lettering.'
+    ]) }),
     Object.freeze({ version: '1.3.3', date: '28 November 2026', items: Object.freeze([
       'Download part of a course: two dropdowns above the Lecture Notes table let you choose the first and last lecture, and the button counts the files.',
       'The CMS sidebar now folds to a slim icon rail, like the LMS, instead of disappearing. Pointing at an icon (on the CMS and the LMS) shows its name.'
