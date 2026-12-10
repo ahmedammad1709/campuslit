@@ -1,0 +1,355 @@
+<div id="pageHeading"><h1 id="pageTitle_h1" class="text-left"><span id="pageTitle_icon" class="fas fa-desktop"></span> Dashboard</h1></div>
+<div class="container-fluid"><div id="pageAlerts_up"></div>
+    <style>
+        .sd { --sd-line: #e1e6ec; --sd-mute: #6b7785; --sd-text: #1f2a36; --sd-accent: #2c5d8f; --sd-navy: #13294b; --sd-bg-soft: #f6f8fb; --sd-good: #2e9e6b; --sd-warn: #d99a1e; --sd-bad: #e0605a; color: var(--sd-text); }
+
+        /* ---------- Welcome hero ---------- */
+        .sd-hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; background: linear-gradient(135deg, #788d76 0%, #64817c 55%, #4a86c0 100%); color: #fff; border-radius: 14px; padding: 14px 22px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(16, 38, 64, .18); }
+        .sd-hero::before, .sd-hero::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .07); pointer-events: none; }
+        .sd-hero::before { width: 280px; height: 280px; right: -90px; top: -130px; }
+        .sd-hero::after { width: 170px; height: 170px; right: 180px; bottom: -110px; }
+        .sd-hero > * { position: relative; z-index: 1; }
+        .sd-photo { flex: none; display: block; width: 72px; height: 72px; object-fit: cover; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .92); background: #e8eef5; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+        .sd-hero-main { flex: 1 1 auto; min-width: 0; }
+        .sd-greeting { font-size: 13px; letter-spacing: .4px; text-transform: uppercase; color: rgba(255, 255, 255, .8); margin-bottom: 2px; }
+        .sd-hero h2 { margin: 0 0 8px; font-size: 23px; font-weight: 600; color: #fff; }
+        .sd-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 3px 11px; font-size: 12px; font-weight: 600; letter-spacing: .3px; color: #fff; border: 1px solid rgba(255, 255, 255, .35); }
+        .sd-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .9; }
+        .sd-status.sp-status-active { background: #1e8e5a; }
+        .sd-status.sp-status-info { background: #2f6fb0; }
+        .sd-status.sp-status-warning { background: #c47f12; }
+        .sd-status.sp-status-danger { background: #c0392b; }
+        .sd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .sd-chip { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); border-radius: 99px; padding: 3px 11px; font-size: 12px; color: #fff; }
+        .sd-chip b { font-weight: 600; }
+        .sd-date { flex: none; text-align: center; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .25); border-radius: 12px; padding: 8px 16px; min-width: 120px; }
+        .sd-date-day { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: rgba(255, 255, 255, .8); }
+        .sd-date-date { font-size: 18px; font-weight: 600; }
+
+        /* ---------- Shared card ---------- */
+        .sd-row { display: grid; gap: 16px; margin-bottom: 18px; }
+        .sd-row-top { grid-template-columns: 5fr 7fr; }
+        .sd-row-bottom { grid-template-columns: 7fr 5fr; }
+        .sd-card { background: #fff; border: 1px solid var(--sd-line); border-radius: 14px; box-shadow: 0 2px 8px rgba(16, 38, 64, .06); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+        .sd-card-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; }
+        .sd-card-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--sd-navy); display: flex; align-items: center; gap: 10px; }
+        /* Same green as the student portal top bar */
+        .sd-card-head-dark { background: #788d76; }
+        .sd-card-head-dark h3 { color: #fff; }
+        .sd-card-body { flex: 1 1 auto; padding: 4px 18px 18px; min-height: 0; }
+        .sd-badge { background: rgba(255, 255, 255, .18); color: #fff; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+
+        /* ---------- Notifications ---------- */
+        /* Minimum height only: the attendance card sizes to its courses and the notifications card stretches to match. */
+        .sd-panel-tall { min-height: 320px; }
+        .sd-panel-hint { font-size: 11px; color: var(--sd-mute); padding: 6px 16px 4px; flex: none; }
+        .notification-container { flex: 1 1 auto; overflow: hidden; position: relative; background: var(--sd-bg-soft); }
+        /* Absolutely positioned so the (long) notification list never adds height to the row;
+           the attendance card decides the row height and this panel scrolls inside it. */
+        .scroll-container { position: absolute; inset: 0; overflow: hidden; padding: 0 12px; }
+        #scroll-text { display: flex; flex-direction: column; gap: 10px; position: relative; width: 100%; animation: my-animation 10s linear infinite; animation-play-state: running; cursor: pointer; }
+        #scroll-text.paused, #scroll-text:hover { animation-play-state: paused; }
+        .sd-notice { width: 100%; padding: 10px 12px; background: #fff; border: 1px solid var(--sd-line); border-left: 4px solid var(--sd-accent); border-radius: 8px; box-shadow: 0 1px 2px rgba(16, 38, 64, .05); }
+        .sd-notice:nth-child(4n+2) { border-left-color: #6a4bc4; }
+        .sd-notice:nth-child(4n+3) { border-left-color: #1e8e5a; }
+        .sd-notice:nth-child(4n+4) { border-left-color: #c47f12; }
+        .sd-notice-heading { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+        .sd-notice-heading .fas { color: var(--sd-accent); margin-right: 6px; }
+        .sd-notice-body { color: #3b4856; }
+
+        @keyframes my-animation {
+            from { transform: translateY(var(--sd-scroll-start, 400px)); }
+            to { transform: translateY(-100%); }
+        }
+
+        /* ---------- Attendance summary ---------- */
+        .sd-semester-tag { background: #e4e8ee; color: #3b4856; border-radius: 99px; padding: 3px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .sd-att { flex: 1 1 auto; display: flex; }
+        .sd-att-chart { flex: 1 1 auto; min-width: 0; padding: 8px 12px 6px; }
+        .attendance-canvas-wrapper { position: relative; width: 100%; }
+        .sd-att-side { flex: none; width: 230px; border-left: 1px solid var(--sd-line); background: #fbfcfe; padding: 10px 16px; }
+        .sd-tag { display: inline-block; max-width: 100%; background: #e3eefc; color: #1f5bb5; border: 1px solid #c5d9f5; border-radius: 10px; padding: 2px 9px; font-size: 12px; font-weight: 600; line-height: 1.35; text-align: right; vertical-align: middle; }
+        .sd-att-side h4 { margin: 0 0 8px; text-align: center; font-size: 15px; font-weight: 700; color: var(--sd-navy); }
+        .sd-donut { position: relative; width: 116px; height: 116px; margin: 0 auto 8px; }
+        .sd-donut svg { width: 100%; height: 100%; }
+        .sd-donut-track { fill: none; stroke: #d5dbe3; stroke-width: 12; }
+        .sd-donut-value { fill: none; stroke: var(--sd-good); stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray .8s ease, stroke .3s ease; }
+        .sd-donut-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 700; color: var(--sd-navy); }
+        .sd-kv { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; }
+        .sd-kv-label { display: flex; align-items: center; gap: 8px; color: #3b4856; }
+        .sd-kv-value { font-weight: 700; white-space: nowrap; }
+        .sd-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+        .sd-kv-divider { border-top: 1px dashed var(--sd-line); margin: 6px 0; }
+        .sd-lowest { text-align: right; margin: -2px 0 4px; }
+
+        .sd-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--sd-mute); text-align: center; padding: 20px; }
+        .sd-empty .fas { font-size: 36px; color: #c9d3de; }
+
+        /* ---------- Quick links ---------- */
+        .sd-links { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+        a.sd-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; border-radius: 12px; padding: 16px 8px; color: var(--sd-navy); font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid transparent; transition: transform .15s ease, box-shadow .15s ease; }
+        a.sd-link:hover, a.sd-link:focus { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(16, 38, 64, .12); text-decoration: none; color: var(--sd-navy); }
+        .sd-link-icon { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+        .sd-links a.sd-link:nth-child(5n+1) { background: #edf4fd; } .sd-links a.sd-link:nth-child(5n+1) .sd-link-icon { background: #d9e8fb; color: #2f73d9; }
+        .sd-links a.sd-link:nth-child(5n+2) { background: #f3effc; } .sd-links a.sd-link:nth-child(5n+2) .sd-link-icon { background: #e4dbf8; color: #6a4bc4; }
+        .sd-links a.sd-link:nth-child(5n+3) { background: #eaf7f0; } .sd-links a.sd-link:nth-child(5n+3) .sd-link-icon { background: #d3efdf; color: #1e8e5a; }
+        .sd-links a.sd-link:nth-child(5n+4) { background: #fdf3e6; } .sd-links a.sd-link:nth-child(5n+4) .sd-link-icon { background: #fbe2c0; color: #e08a12; }
+        .sd-links a.sd-link:nth-child(5n+5) { background: #eaf6f8; } .sd-links a.sd-link:nth-child(5n+5) .sd-link-icon { background: #cfeaf0; color: #1b7f93; }
+
+        /* ---------- Important deadlines ---------- */
+        .sd-deadlines { display: flex; flex-direction: column; gap: 10px; max-height: 260px; overflow-y: auto; }
+        .sd-deadline { display: flex; align-items: center; gap: 14px; border-radius: 12px; padding: 12px 14px; border: 1px solid; text-decoration: none; color: var(--sd-navy); transition: transform .15s ease, box-shadow .15s ease; }
+        a.sd-deadline[href]:hover, a.sd-deadline[href]:focus { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(16, 38, 64, .1); text-decoration: none; color: var(--sd-navy); }
+        .sd-deadline-icon { flex: none; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 19px; background: #fff; }
+        .sd-deadline-main { flex: 1 1 auto; min-width: 0; }
+        .sd-deadline-title { font-weight: 700; font-size: 14.5px; }
+        .sd-deadline-date { font-size: 13.5px; }
+        .sd-deadline-desc { font-size: 12px; color: var(--sd-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sd-deadline-pill { flex: none; border-radius: 99px; padding: 3px 11px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+        .sd-due-bad { background: #fdecec; border-color: #f6c9c7; } .sd-due-bad .sd-deadline-icon { color: #d93a33; } .sd-due-bad .sd-deadline-pill { background: #fad4d2; color: #d0231c; }
+        .sd-due-warn { background: #fdf5e7; border-color: #f4dcae; } .sd-due-warn .sd-deadline-icon { color: #d08410; } .sd-due-warn .sd-deadline-pill { background: #fae5bf; color: #a86506; }
+        .sd-due-ok { background: #ecf7f1; border-color: #c6e7d4; } .sd-due-ok .sd-deadline-icon { color: #1e8e5a; } .sd-due-ok .sd-deadline-pill { background: #d3efdf; color: #17734a; }
+        .sd-due-info { background: #edf4fd; border-color: #cddff7; } .sd-due-info .sd-deadline-icon { color: #2f73d9; } .sd-due-info .sd-deadline-pill { background: #d9e8fb; color: #1f5bb5; }
+        .sd-deadlines-empty { display: flex; align-items: center; gap: 10px; color: var(--sd-mute); background: var(--sd-bg-soft); border-radius: 12px; padding: 16px; }
+        .sd-deadlines-empty .fas { font-size: 22px; color: var(--sd-good); }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1199px) {
+            .sd-row-top, .sd-row-bottom { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 767px) {
+            .sd-att { flex-direction: column; }
+            .sd-att-side { width: auto; border-left: 0; border-top: 1px solid var(--sd-line); }
+            .notification-container { min-height: 320px; }
+            .sd-links { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .sd-hero { flex-direction: column; text-align: center; }
+            .sd-chips { justify-content: center; }
+            .sd-links { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const scrollText = document.getElementById("scroll-text");
+            if (!scrollText) return;
+
+            // Keep a constant scroll speed regardless of the number of notifications.
+            // The list starts just below the visible area (its height now follows the attendance card).
+            const pixelsPerSecond = 50;
+            const startOffset = scrollText.parentNode.clientHeight || 400;
+            scrollText.style.setProperty("--sd-scroll-start", startOffset + "px");
+            const distance = startOffset + scrollText.offsetHeight;
+            scrollText.style.animationDuration = (distance / pixelsPerSecond) + "s";
+
+            // Click to pause / resume
+            scrollText.addEventListener("click", function () {
+                scrollText.classList.toggle("paused");
+            });
+        });
+    </script>
+
+<script>window.Chart = function () { this.destroy = function () {}; };   /* the portal draws its chart with Chart.js; the test page has no chart library */</script>
+    <script type="text/javascript">
+        var attendanceSummaryChart = null;
+
+        function sdRound(n) { return (Math.round(n * 10) / 10).toString(); }
+
+        function sdSetText(id, text) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function sdSum(items, key) {
+            return items.reduce(function (s, c) { return s + (c[key] || 0); }, 0);
+        }
+
+        // Draws the chart and the Overall Attendance side panel for the latest semester.
+        // Colour bands are visual only: 85%+ green, 75%+ amber, below that red.
+        function renderAttendanceSemester(semester) {
+            var courses = semester.courses;
+            // A course with no classes held yet has nothing to plot and would render as an empty bar.
+            var plottable = courses.filter(function (c) { return c.total > 0; });
+            var present = sdSum(plottable, "present");
+            var absent = sdSum(plottable, "absent");
+            var total = present + absent;
+
+            sdSetText("sdStatCourses", courses.length);
+            sdSetText("sdStatCredits", sdRound(sdSum(courses, "creditHoursValue")));
+            sdSetText("sdPresentHours", sdRound(present));
+            sdSetText("sdAbsentHours", sdRound(absent));
+
+            var chartWrap = document.getElementById("sdChartWrap");
+            var chartEmpty = document.getElementById("sdChartEmpty");
+            var donut = document.getElementById("sdDonutValue");
+            var circumference = 2 * Math.PI * 50;
+
+            if (!plottable.length) {
+                if (attendanceSummaryChart) { attendanceSummaryChart.destroy(); attendanceSummaryChart = null; }
+                chartWrap.style.display = "none";
+                chartEmpty.style.display = "flex";
+                donut.setAttribute("stroke-dasharray", "0 " + circumference);
+                sdSetText("sdOverall", "–");
+                sdSetText("sdLowestPercentage", "–");
+                sdSetText("sdLowestCourse", "–");
+                return;
+            }
+
+            chartWrap.style.display = "";
+            chartEmpty.style.display = "none";
+
+            var overall = total ? present * 100 / total : 0;
+            var color = overall >= 85 ? "#2e9e6b" : overall >= 75 ? "#d99a1e" : "#e0605a";
+            donut.style.stroke = color;
+            // Start from 0 so the ring animates on every semester change.
+            donut.setAttribute("stroke-dasharray", "0 " + circumference);
+            setTimeout(function () { donut.setAttribute("stroke-dasharray", (overall / 100 * circumference) + " " + circumference); }, 50);
+            sdSetText("sdOverall", sdRound(overall) + "%");
+
+            var lowest = plottable.slice().sort(function (a, b) { return a.present / a.total - b.present / b.total; })[0];
+            sdSetText("sdLowestPercentage", lowest.percentage + "%");
+            sdSetText("sdLowestCourse", lowest.title);
+            document.getElementById("sdLowestCourse").title = lowest.code + " - " + lowest.title;
+
+            renderAttendanceSummaryChart(plottable);
+        }
+
+        // Horizontal stacked bar: Present + Absent per course. The stack length is Total Hours,
+        // so all three figures are shown without plotting Total as a redundant third bar.
+        // The attendance percentage is drawn inside each bar; course title and credit
+        // hours are text / a different unit, so those stay in the tooltip.
+        function renderAttendanceSummaryChart(data) {
+            var canvas = document.getElementById("attendanceSummaryCanvas");
+            if (!canvas || !data || !data.length) return;
+
+            // Give every course a readable row instead of squeezing them into a fixed height.
+            var wrapper = canvas.parentNode;
+            // ~26px per course plus room for the x axis and legend: 10 courses fit in ~330px.
+            wrapper.style.height = Math.max(150, data.length * 26 + 70) + "px";
+
+            if (attendanceSummaryChart) attendanceSummaryChart.destroy();
+
+            var labels = data.map(function (c) { return c.code; });
+            var present = data.map(function (c) { return c.present; });
+            var absent = data.map(function (c) { return c.absent; });
+
+            // Writes the attendance percentage inside the green (Present) segment of each bar.
+            // Positions come from the x scale rather than the bar elements, so they stay correct
+            // when a dataset is toggled off from the legend.
+            var percentageLabels = {
+                id: "attendancePercentageLabels",
+                afterDatasetsDraw: function (chart) {
+                    var meta = chart.getDatasetMeta(0);
+                    if (!meta || !meta.data) return;
+
+                    var ctx = chart.ctx;
+                    ctx.save();
+                    ctx.font = "bold 11px sans-serif";
+                    ctx.fillStyle = "#fff";
+                    ctx.textBaseline = "middle";
+
+                    var xScale = chart.scales.x;
+                    var xZero = xScale.getPixelForValue(0);
+
+                    for (var i = 0; i < data.length; i++) {
+                        var bar = meta.data[i];
+                        if (!bar) continue;
+
+                        var text = data[i].percentage + "%";
+                        var textWidth = ctx.measureText(text).width;
+                        var xPresent = xScale.getPixelForValue(data[i].present);
+
+                        if (xPresent - xZero >= textWidth + 10) {
+                            // Normal case: centred in the green segment
+                            ctx.textAlign = "center";
+                            ctx.fillText(text, (xZero + xPresent) / 2, bar.y);
+                        } else {
+                            // Green too narrow to hold the text (very low attendance):
+                            // tuck it against the right end of the bar, still on colour.
+                            ctx.textAlign = "right";
+                            ctx.fillText(text, xScale.getPixelForValue(data[i].total) - 6, bar.y);
+                        }
+                    }
+
+                    ctx.restore();
+                }
+            };
+
+            attendanceSummaryChart = new Chart(canvas.getContext("2d"), {
+                type: "bar",
+                plugins: [percentageLabels],
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: "Present Hours", data: present, backgroundColor: "#2eb05e", borderRadius: 3, borderSkipped: false, maxBarThickness: 20 },
+                        { label: "Absent Hours", data: absent, backgroundColor: "#f0433a", borderRadius: 3, borderSkipped: false, maxBarThickness: 20 }
+                    ]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    // Small gap so the longest bar does not touch the panel edge
+                    layout: { padding: { right: 12 } },
+                    plugins: {
+                        legend: { position: "bottom", labels: { boxWidth: 12, padding: 8, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                title: function (items) {
+                                    var c = data[items[0].dataIndex];
+                                    return c.code + " - " + c.title;
+                                },
+                                label: function (item) {
+                                    return item.dataset.label + ": " + item.parsed.x;
+                                },
+                                afterBody: function (items) {
+                                    var c = data[items[0].dataIndex];
+                                    return [
+                                        "Total Hours: " + c.total,
+                                        "Credit Hours: " + c.creditHours
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, beginAtZero: true, title: { display: true, text: "Hours" }, ticks: { precision: 0 }, grid: { color: "#eef1f5" } },
+                        y: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+    </script>
+<div class="sd">
+  <div class="sd-hero"><img id="BodyPH_imgStudentPhoto" title="Photo" class="sd-photo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Student Photo"><div class="sd-hero-main"><div class="sd-greeting">Good Afternoon, welcome back</div><h2>AYESHA KHAN</h2><div class="sd-chips"><span class="sd-chip">Enrollment: <b>02-000000-000</b></span><span class="sd-chip">Program: <b>BSE[4]</b></span><span id="BodyPH_spanStudentStatus" class="sd-status sp-status-active">Active</span></div></div><div class="sd-date"><div class="sd-date-day">Sunday</div><div class="sd-date-date">06 Dec 2026</div></div></div>
+  <div class="sd-row sd-row-top">
+    <div class="sd-card sd-panel-tall"><div class="sd-card-head sd-card-head-dark"><h3><i class="fas fa-bell"></i>Notifications</h3><span class="sd-badge">4</span></div><div id="BodyPH_divNotificationsHint" class="sd-panel-hint">Hover or click to pause scrolling.</div>
+      <div class="notification-container"><div id="BodyPH_divNotificationsScroll" class="scroll-container"><div id="scroll-text">
+        <div class="sd-notice"><h5 class="sd-notice-heading"><i class="fas fa-bullhorn"></i>Sample notice one</h5><div class="sd-notice-body">This is invented text for a test page. It has <strong>bold words</strong> and a <a href="#">sample link</a> in it.</div></div>
+        <div class="sd-notice"><h5 class="sd-notice-heading"><i class="fas fa-bullhorn"></i>Sample notice two</h5><div class="sd-notice-body"><ul><li><a href="#">Sample link</a> is available. Please read the invented guidance below it.</li><li>A second invented point.</li></ul></div></div>
+        <div class="sd-notice"><h5 class="sd-notice-heading"><i class="fas fa-bullhorn"></i>Sample notice three</h5><div class="sd-notice-body">More invented text, long enough to wrap onto a second line so the card has some height to it.</div></div>
+        <div class="sd-notice"><h5 class="sd-notice-heading"><i class="fas fa-bullhorn"></i>Sample notice four</h5><div class="sd-notice-body">A last invented notice with <b>bold</b> text.</div></div>
+      </div></div></div></div>
+    <div class="sd-card sd-panel-tall"><div class="sd-card-head sd-card-head-dark"><h3><i class="fas fa-chart-bar"></i>Attendance Summary</h3><span id="BodyPH_spanAttendanceSemester" class="sd-semester-tag">Fall-2026</span></div>
+      <div id="BodyPH_divAttendanceSummaryChart" class="sd-att"><div class="sd-att-chart"><div id="sdChartWrap" class="attendance-canvas-wrapper"><canvas id="attendanceSummaryCanvas"></canvas></div><div id="sdChartEmpty" class="sd-empty" style="display: none"><i class="fas fa-calendar-check"></i><div>No class attendance has been recorded for this semester yet.</div></div></div>
+        <div class="sd-att-side"><h4>Overall Attendance</h4><div class="sd-donut"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="sd-donut-track" cx="60" cy="60" r="50" /><circle id="sdDonutValue" class="sd-donut-value" cx="60" cy="60" r="50" stroke-dasharray="0 314.16" transform="rotate(-90 60 60)" /></svg><div id="sdOverall" class="sd-donut-label">&ndash;</div></div>
+          <div class="sd-kv"><span class="sd-kv-label"><span class="sd-dot" style="background: #2eb05e"></span>Present Hours</span><span id="sdPresentHours" class="sd-kv-value" style="color: #1e8e5a">&ndash;</span></div>
+          <div class="sd-kv"><span class="sd-kv-label"><span class="sd-dot" style="background: #f0433a"></span>Absent Hours</span><span id="sdAbsentHours" class="sd-kv-value">&ndash;</span></div>
+          <div class="sd-kv-divider"></div>
+          <div class="sd-kv"><span class="sd-kv-label"><i class="fas fa-arrow-down"></i>Lowest Attendance</span><span id="sdLowestPercentage" class="sd-kv-value">&ndash;</span></div><div class="sd-lowest"><span id="sdLowestCourse" class="sd-tag">&ndash;</span></div>
+          <div class="sd-kv-divider"></div>
+          <div class="sd-kv"><span class="sd-kv-label"><i class="fas fa-book-open"></i>Registered Courses</span><span id="sdStatCourses" class="sd-kv-value">&ndash;</span></div>
+          <div class="sd-kv"><span class="sd-kv-label"><i class="fas fa-graduation-cap"></i>Credit Hours</span><span id="sdStatCredits" class="sd-kv-value">&ndash;</span></div>
+        </div></div></div>
+  </div>
+  <div class="sd-row sd-row-bottom">
+    <div class="sd-card"><div class="sd-card-head"><h3><i class="fas fa-star" style="color: #f5b301"></i>Quick Links</h3></div><div class="sd-card-body"><div class="sd-links">
+      <a class="sd-link" href="/Sys/Student/CourseRegistration/RegisteredCourses.aspx"><span class="sd-link-icon"><i class="fas fa-book-open"></i></span><span>Registered Courses</span></a><a class="sd-link" href="/Sys/Student/CourseRegistration/TimeTable.aspx"><span class="sd-link-icon"><i class="fas fa-calendar-alt"></i></span><span>Time Table</span></a><a class="sd-link" href="/Sys/Student/ClassAttendance/StudentWiseAttendance.aspx"><span class="sd-link-icon"><i class="fas fa-user-check"></i></span><span>Attendance</span></a><a class="sd-link" href="/Sys/Student/Exams/ExamResult.aspx"><span class="sd-link-icon"><i class="fas fa-chart-bar"></i></span><span>Exam Results</span></a><a class="sd-link" href="/Sys/Student/FeeManagement/FeeChallans"><span class="sd-link-icon"><i class="fas fa-file-invoice-dollar"></i></span><span>Fee Challans</span></a>
+    </div></div></div>
+    <div class="sd-card"><div class="sd-card-head"><h3><i class="fas fa-clock" style="color: #f5a300"></i>Important Deadlines</h3></div><div class="sd-card-body"><div class="sd-deadlines">
+      <a class="sd-deadline sd-due-bad" href="#"><span class="sd-deadline-icon"><i class="fas fa-file-invoice"></i></span><div class="sd-deadline-main"><div class="sd-deadline-title">Sample fee challan</div><div class="sd-deadline-date">Due 07 Dec 2026</div><div class="sd-deadline-desc">Invented item</div></div><span class="sd-deadline-pill">Tomorrow</span></a><a class="sd-deadline sd-due-warn" href="#"><span class="sd-deadline-icon"><i class="fas fa-pen"></i></span><div class="sd-deadline-main"><div class="sd-deadline-title">Sample form</div><div class="sd-deadline-date">Due 10 Dec 2026</div><div class="sd-deadline-desc">Invented item</div></div><span class="sd-deadline-pill">4 days</span></a><a class="sd-deadline sd-due-ok" href="#"><span class="sd-deadline-icon"><i class="fas fa-check"></i></span><div class="sd-deadline-main"><div class="sd-deadline-title">Sample registration</div><div class="sd-deadline-date">Due 20 Dec 2026</div><div class="sd-deadline-desc">Invented item</div></div><span class="sd-deadline-pill">2 weeks</span></a><a class="sd-deadline sd-due-info" href="#"><span class="sd-deadline-icon"><i class="fas fa-info-circle"></i></span><div class="sd-deadline-main"><div class="sd-deadline-title">Sample notice period</div><div class="sd-deadline-date">Opens 25 Dec 2026</div><div class="sd-deadline-desc">Invented item</div></div><span class="sd-deadline-pill">Later</span></a>
+    </div></div></div>
+  </div>
+</div>
+<script type="text/javascript">renderAttendanceSemester({"courses":[{"code":"CSC 301","title":"Data Structures","creditHours":"3","creditHoursValue":3,"present":40,"absent":2,"total":42,"percentage":"95.24"},{"code":"CSL 301","title":"Data Structures Lab","creditHours":"1","creditHoursValue":1,"present":36,"absent":3,"total":39,"percentage":"92.31"},{"code":"SEN 311","title":"Software Engineering","creditHours":"3","creditHoursValue":3,"present":38,"absent":6,"total":44,"percentage":"86.36"},{"code":"HSS 201","title":"Islamic Studies","creditHours":"2","creditHoursValue":2,"present":30,"absent":10,"total":40,"percentage":"75.00"},{"code":"CEN 320","title":"Computer Networks","creditHours":"3","creditHoursValue":3,"present":34,"absent":8,"total":42,"percentage":"80.95"},{"code":"MTH 220","title":"Linear Algebra","creditHours":"3","creditHoursValue":3,"present":0,"absent":0,"total":0,"percentage":"0"}]});</script>
+</div>

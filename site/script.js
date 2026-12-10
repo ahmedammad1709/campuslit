@@ -26,7 +26,7 @@
     items.forEach(el => io.observe(el));
   } else items.forEach(el => el.classList.add('in'));
 
-  // milestone: 1,500+ installs. A mosaic of 1,500 dots, one per install, lights up as the number counts to 1,500, a shimmer sweeps over it, and a short burst of confetti follows
+  // milestone: 1,700+ installs. A mosaic of 1,700 dots, one per install, lights up as the number counts to 1,700, a shimmer sweeps over it, and a short burst of confetti follows
   // (with reduced motion, or without the observer, the finished picture is simply there)
   document.querySelectorAll('[data-milestone]').forEach(card => {
     const number = card.querySelector('[data-count]'), layer = card.querySelector('.confetti'), cv = card.querySelector('.mosaic'), target = Number(number && number.dataset.count) || 0;

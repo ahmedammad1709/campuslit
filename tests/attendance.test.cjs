@@ -126,6 +126,20 @@ test('extractCourses reads the dashboard script safely', () => {
   assert.deepEqual(plain(A.extractCourses('renderAttendanceSummaryChart([]);')), []);
 });
 
+test('extractCourses also reads the newer dashboard (December 2026): renderAttendanceSemester({ courses })', () => {
+  const rows = [{ code: 'CEN 223', title: 'Networks [Lab] (2) } ); tricky', creditHours: '3', present: 20, absent: 2, total: 22, percentage: '90.91' }, { code: 'X', title: 'He said "hi"', creditHours: '1', present: 1, absent: 0, total: 1, percentage: '100' }];
+  // the portal's page has the function definition in one script and the call, with the data, in another; a chart function of the older name sits in the first
+  const definition = 'function renderAttendanceSemester(semester) {\n  var courses = semester.courses;\n  renderAttendanceSummaryChart(plottable);\n}\nfunction renderAttendanceSummaryChart(data) { var a = data[0]; }';
+  const call = '//<![CDATA[\nrenderAttendanceSemester(' + JSON.stringify({ courses: rows, semester: 'Fall-2026' }) + ');\n//]]>';
+  assert.deepEqual(plain(A.extractCourses(call)), rows, 'the call alone, with brackets, braces and quotes inside strings');
+  assert.deepEqual(plain(A.extractCourses(definition + '\n' + call)), rows, 'the whole page: the definition is skipped, the call is found');
+  assert.equal(A.extractCourses(definition), null, 'only the definition: nothing to read');
+  assert.deepEqual(plain(A.extractCourses('renderAttendanceSemester( \n {"courses":[]} );')), [], 'a semester with nothing recorded');
+  assert.deepEqual(plain(A.extractCourses('renderAttendanceSummaryChart([{"code":"A"}]);\nrenderAttendanceSemester({"courses":[{"code":"B"}]});')), [{ code: 'A' }], 'the older call still wins when both are present');
+  for (const bad of ['renderAttendanceSemester(', 'renderAttendanceSemester({', 'renderAttendanceSemester({"courses":[{"a":1}', 'renderAttendanceSemester({bad});', 'renderAttendanceSemester({"courses":"none"});', 'renderAttendanceSemester({"other":[1]});', 'renderAttendanceSemester([1,2]);', 'renderAttendanceSemester(semester);'])
+    assert.equal(A.extractCourses(bad), null, bad);
+});
+
 test('the module touches nothing outside itself', () => {
   const code = fs.readFileSync('extension/attendance.js', 'utf8');
   assert.doesNotMatch(code, /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|document\.|window\.|localStorage|storage\.|chrome\.|browser\./);

@@ -45,6 +45,11 @@ async function newProfile(html) {
   const page = await readFile(path.resolve('tests/fixtures/portal-profile-new.html'), 'utf8');
   return html.replace(/<div id="pageHeading">[\s\S]*?(?=<footer id="footer">)/, () => page + '</div></div> ');
 }
+async function newDashboard(html, mode) {
+  let page = await readFile(path.resolve('tests/fixtures/portal-dashboard-new.html'), 'utf8');
+  if (mode === 'nodata') page = page.replace(/renderAttendanceSemester\(\{"courses":\[[\s\S]*?\]\}\);/, 'renderAttendanceSemester({"courses":[]});');   // a semester with nothing recorded yet
+  return html.replace(/<div id="pageHeading">[\s\S]*?(?=<footer id="footer">)/, () => page + '</div></div> ');
+}
 function original(html, site) {   // the sample page as the university would serve it: none of our styles or scripts
   html = html.replace('collapse in list-group-subMenu', 'collapse list-group-subMenu').replace(/class="list-group-item  " data-parent="#sideMenuList" data-toggle="collapse"/g, 'class="list-group-item collapsed " data-parent="#sideMenuList" data-toggle="collapse"')
     .replace('href="timetable.html"', 'href="/Sys/Student/CourseRegistration/TimeTable.aspx"').replace('href="attendance.html"', 'href="/Sys/Student/ClassAttendance/StudentWiseAttendance.aspx"');   // the real portal collapses every submenu and uses real links
@@ -64,6 +69,7 @@ const server = http.createServer(async (req, res) => {
       let html = original(await readFile(path.join(previewRoot, route), 'utf8'), host.startsWith('cms') ? 'cms' : 'lms');
       if (host.startsWith('cms') && p === '/Sys/Student/CourseRegistration/TimeTable.aspx' && ['portal', 'reg', 'sun', 'bad'].some(k => url.searchParams.get(k))) html = await newTimetable(html, url.searchParams);
       if (host.startsWith('cms') && p === '/Sys/Student/Profile.aspx') html = await newProfile(html);
+      if (host.startsWith('cms') && p === '/Sys/Student/Dashboard.aspx' && url.searchParams.get('portal')) html = await newDashboard(html, url.searchParams.get('portal'));
       if (host.startsWith('lms') && url.searchParams.get('nocourse')) html = html.replace('<option selected>Data Structures</option>', '<option value="" selected>Select Course</option><option>Data Structures</option>').replace(/<tr><td>\d+<\/td>[\s\S]*?<\/tr>/g, '').replace('</tbody>', '<tr><td colspan="8">Please select a course to display the respective assignments.</td></tr></tbody>');
       if (host.startsWith('lms')) html = html.replace(/(<small [^>]*data-sample-due-hours='(-?\d+)'>)[^<]*/g, (m, open, hours) => open + (url.searchParams.get('bad') ? 'TBA' : portalDate(Number(hours))));
       if (url.searchParams.get('bad') && !host.startsWith('lms')) html = html.replace(':91.67%', ':50%').replace('"percentage": "91.67"', '"percentage": "50"');   // the portal contradicts its own hours for one course
@@ -914,6 +920,10 @@ try {
     if (ncEvents.length > 1) assert.match(card.text, /Then.*Probe Lab \(Lab\)/, name + ': what comes after it');
   }
   assert.equal(await cms.evaluate("document.querySelector('.bs-next').nextElementSibling.querySelector('.notification-container') !== null"), true, 'on the CMS the card sits right above Notifications');
+  const cmsNew = await openTab('http://cms.bahria.edu.pk/Sys/Student/Dashboard.aspx?portal=new');
+  await cmsNew.waitFor("!!document.querySelector('.bs-next') && !!document.querySelector('.sd-hero')", 'the newer CMS dashboard draws the Next class card');
+  assert.equal(await cmsNew.evaluate("(() => { const c = document.querySelector('.bs-next'); return c.previousElementSibling.classList.contains('sd-hero') && c.nextElementSibling.classList.contains('sd-row-top'); })()"), true, 'on the newer CMS dashboard the card sits between the welcome banner and the Notifications row');
+  await closeTab(cmsNew);
   assert.equal(await lms.evaluate("document.querySelector('.bs-next').previousElementSibling.classList.contains('bs-hero')"), true, 'on the LMS it sits right under the greeting');
   assert.equal(await lms.evaluate("document.querySelectorAll('.bs-next').length + document.querySelectorAll('.bs-next-old').length >= 1"), true);
   await cms.call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }); await cms.evaluate("scrollTo(0, 0); 0"); await sleep(500);
@@ -1173,6 +1183,34 @@ try {
   await ttReg.waitFor("document.querySelectorAll('.bs-tt-item').length > 0", 'list drawn (registered)');
   assert.equal(await ttReg.evaluate("document.querySelectorAll('.bs-tt-item').length"), 3, 'when sections are flagged, only the registered ones are shown, as the portal counts them');
   assert.match(await ttReg.evaluate("document.querySelector('.bs-tt-meta').textContent"), /3 classes/);
+  // The newer Dashboard (December 2026): its own banner, Notifications, Attendance Summary, Quick Links and Important Deadlines, in the chosen theme
+  const dn = await openTab('http://cms.bahria.edu.pk/Sys/Student/Dashboard.aspx?portal=new');
+  const DN_TEXT = ['.sd-card-head h3', '.sd-badge', '.sd-semester-tag', '.sd-panel-hint', '.sd-notice-heading', '.sd-notice-body', '.sd-att-side h4', '.sd-donut-label', '.sd-kv-label', '#sdPresentHours', '#sdAbsentHours', '.sd-tag', '.sd-link span:last-child', '.sd-deadline-title', '.sd-deadline-date', '.sd-deadline-desc', '.sd-due-bad .sd-deadline-pill', '.sd-due-warn .sd-deadline-pill', '.sd-due-ok .sd-deadline-pill', '.sd-due-info .sd-deadline-pill', '.bs-att-row b', '.bs-att-row small', '.bs-att-pct', '.bs-att-note', '.bs-att-summary', '.sd-hero .sd-status'];
+  for (const [theme, label] of [['navy', 'Bahria'], ['midnight', 'Midnight'], ['rose', 'Bloom'], ['linen', 'Linen']]) {
+    await setTheme(theme);
+    await dn.waitFor("!!document.querySelector('.sd-hero') && !!document.querySelector('.sd-att-chart .bs-att') && document.documentElement.dataset.bahriaStudio === 'cms'", 'the newer dashboard is drawn (' + label + ')');
+    await sleep(250);
+    const look = await dn.evaluate("(() => { " + pageTools + " const hero = getComputedStyle(document.querySelector('.sd-hero')), head = getComputedStyle(document.querySelector('.sd-card-head-dark')), card = getComputedStyle(document.querySelector('.sd-card')), root = getComputedStyle(document.documentElement); const nav = rgba(root.getPropertyValue('--bs-nav')), mixed = rgba('color-mix(in srgb, ' + root.getPropertyValue('--bs-nav').trim() + ' 58%, ' + root.getPropertyValue('--bs-accent').trim() + ')'); const sc = document.querySelector('#scroll-text'); return { sage: [hero.backgroundImage, head.backgroundColor].join(' ').includes('rgb(120, 141, 118)'), cardBg: rgba(card.backgroundColor).join(), surface: rgba(root.getPropertyValue('--bs-surface')).join(), cardLine: rgba(card.borderTopColor).join(), line: rgba(root.getPropertyValue('--bs-line')).join(), heroText: ['.sd-hero h2', '.sd-greeting', '.sd-chip', '.sd-date-day', '.sd-date-date'].map(x => { const fg = rgba(getComputedStyle(document.querySelector(x)).color); return [x, Math.round(Math.min(ratio(fg, nav), ratio(fg, mixed)) * 100) / 100]; }), scroll: { name: getComputedStyle(sc).animationName, box: getComputedStyle(sc.parentNode).position, panel: Math.round(document.querySelector('.notification-container').getBoundingClientRect().height) }, planner: { rows: document.querySelectorAll('.sd-att-chart .bs-att-row').length, summary: !!document.querySelector('.sd-att-chart .bs-att-summary'), chart: getComputedStyle(document.querySelector('#sdChartWrap')).display, overall: document.querySelector('#sdOverall').textContent }, tiles: [...document.querySelectorAll('.sd-links a.sd-link')].map(a => rgba(getComputedStyle(a).backgroundColor).join()).filter((v, i, all) => all.indexOf(v) === i).length }; })()");
+    assert.equal(look.sage, false, label + ': none of the portals fixed sage green is left on the dashboard: ' + JSON.stringify(look));
+    assert.equal(look.cardBg, look.surface, label + ': dashboard cards take the themes surface colour');
+    assert.equal(look.cardLine, look.line, label + ': and its line colour');
+    assert.ok(look.heroText.every(([, r]) => r >= 4.5), label + ': the banner lettering is readable on both ends of its gradient: ' + JSON.stringify(look.heroText));
+    assert.equal(look.scroll.name, 'my-animation', label + ': the notices scroll with the portals own animation, not the older panels');
+    assert.equal(look.scroll.box, 'absolute', label + ': inside the notification box, as the portal lays it out');
+    assert.ok(look.scroll.panel >= 200, label + ': and the notification card keeps its height: ' + look.scroll.panel);
+    assert.deepEqual([look.planner.rows, look.planner.summary, look.planner.chart], [6, true, 'none'], label + ': the attendance planner replaces the chart, one row per course: ' + JSON.stringify(look.planner));
+    assert.match(look.planner.overall, /%$/, label + ': the portals own Overall Attendance panel still works beside it');
+    assert.ok(look.tiles >= 4, label + ': each quick link keeps its own hue: ' + look.tiles);
+    assert.deepEqual(await lowContrast(dn, DN_TEXT, 4.5), [], label + ': every text on the dashboard is readable');
+    if ((theme === 'rose' || theme === 'midnight') && process.env.SHOT_DIR) { await dn.call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1500, deviceScaleFactor: 1, mobile: false }); await dn.evaluate("scrollTo(0, 0); 0"); await sleep(1200); await dn.call('Page.bringToFront'); const shot = await dn.call('Page.captureScreenshot', { format: 'png' }); await writeFile(path.join(process.env.SHOT_DIR, 'new-dashboard-' + (theme === 'rose' ? 'bloom' : theme) + '.png'), Buffer.from(shot.data, 'base64')); }
+  }
+  // a semester with nothing recorded yet: the planner has nothing to show, so the portal's own panel is left alone, themed
+  await setTheme('navy');
+  const dnEmpty = await openTab('http://cms.bahria.edu.pk/Sys/Student/Dashboard.aspx?portal=nodata');
+  await dnEmpty.waitFor("!!document.querySelector('.sd-hero') && document.documentElement.dataset.bahriaStudio === 'cms'", 'the dashboard with no attendance is drawn'); await sleep(500);
+  assert.deepEqual(await dnEmpty.evaluate("({ planner: !!document.querySelector('.bs-att'), message: getComputedStyle(document.querySelector('#sdChartEmpty')).display, hero: !getComputedStyle(document.querySelector('.sd-hero')).backgroundImage.includes('rgb(120, 141, 118)') })"), { planner: false, message: 'flex', hero: true }, 'no attendance recorded: no planner, the portals message shows, the banner is still themed');
+  await closeTab(dnEmpty); await closeTab(dn);
+  await setTheme('navy');
   for (const t of [tt0, pr0, ttBad, ttSun, ttReg]) await closeTab(t);
   await options.evaluate("chrome.storage.local.remove('bahriaStudioPreferences').then(() => 0)"); await sleep(300);
   console.log('new university pages: Time Table (portal sections themed, repeats hidden, fallback themed, Sunday and registered sections) and Profile (hero and cards themed), in Bahria, Midnight, Bloom and Linen');
