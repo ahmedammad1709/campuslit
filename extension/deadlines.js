@@ -68,7 +68,7 @@
         const left = at - clock;
         return { state: 'open', level: left < SOON ? 'bad' : left < NEAR ? 'warn' : 'info', ms: at, left };
       }
-      return { state: 'check', level: 'warn', ms: at };
+      return { state: 'check', level: 'warn', ms: at, late: clockPassed === true && !!i.hasControl };   // late: the time is over and the upload control is still there
     }
     if (clockPassed === true) return { state: 'closed', level: 'bad', ms: at, ago: clock - at };
     if (clockPassed === false) { const left = at - clock; return { state: 'open', level: left < SOON ? 'bad' : left < NEAR ? 'warn' : 'info', ms: at, left }; }
@@ -81,7 +81,7 @@
       case 'submitted': return 'Submitted';
       case 'closed': return Number.isFinite(c.ago) && c.ago > 0 && c.ago < 30 * DAY ? 'Closed ' + duration(c.ago) + ' ago, not submitted' : 'Closed, not submitted';   // old ones just say closed
       case 'open': return 'Due in ' + duration(c.left);
-      case 'check': return 'Open. Check the deadline on the portal';
+      case 'check': return c.late ? 'Time passed \u00b7 Submit still open' : 'Open. Check the deadline on the portal';
       default: return '';
     }
   }

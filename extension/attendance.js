@@ -123,23 +123,34 @@
 
   // Pulls the course array out of the dashboard script: renderAttendanceSummaryChart([ {...}, ... ]).
   // Walks the brackets while respecting JSON strings, so a title containing "]" or ")" cannot cut it short.
+  // The JSON array or object that begins at text[start] (the text is a page script), or null.
+  function jsonAt(text, start) {
+    const open = text[start], close = open === '[' ? ']' : '}';
+    let depth = 0, inString = false;
+    for (let i = start; i < text.length; i++) {
+      const c = text[i];
+      if (inString) { if (c === '\\') i++; else if (c === '"') inString = false; continue; }
+      if (c === '"') inString = true;
+      else if (c === open) depth++;
+      else if (c === close && --depth === 0) { try { return JSON.parse(text.slice(start, i + 1)); } catch (e) { return null; } }
+    }
+    return null;
+  }
+  // The portal hands the courses to its chart in one of two ways: renderAttendanceSummaryChart([ ... ]) (older Dashboard) or renderAttendanceSemester({ "courses": [ ... ] }) (newer one).
   function extractCourses(scriptText) {
     if (typeof scriptText !== 'string') return null;
     const call = scriptText.indexOf('renderAttendanceSummaryChart(');
-    if (call < 0) return null;
-    const start = scriptText.indexOf('[', call);
-    if (start < 0 || start - call > 40) return null;
-    let depth = 0, inString = false;
-    for (let i = start; i < scriptText.length; i++) {
-      const c = scriptText[i];
-      if (inString) { if (c === '\\') i++; else if (c === '"') inString = false; continue; }
-      if (c === '"') inString = true;
-      else if (c === '[') depth++;
-      else if (c === ']' && --depth === 0) {
-        try { const data = JSON.parse(scriptText.slice(start, i + 1)); return Array.isArray(data) ? data : null; } catch (e) { return null; }
-      }
+    if (call >= 0) {
+      const at = scriptText.indexOf('[', call);
+      if (at >= 0 && at - call <= 40) { const data = jsonAt(scriptText, at); if (Array.isArray(data)) return data; }
     }
-    return null;
+    const name = 'renderAttendanceSemester(';
+    for (let from = 0; ;) {
+      const at = scriptText.indexOf(name, from); if (at < 0) return null;
+      let i = at + name.length; while (i < scriptText.length && /\s/.test(scriptText[i])) i++;   // a call has { here; the function's own definition has a name
+      if (scriptText[i] === '{') { const data = jsonAt(scriptText, i); if (data && Array.isArray(data.courses)) return data.courses; }
+      from = at + 1;
+    }
   }
 
   root.BahriaAttendance = { MIN_PERCENT, DEFAULT_WEEKS, plan, describe, summarize, summaryText, extractCourses, hours, clampWeeks };

@@ -176,3 +176,15 @@
   html[data-bahria-studio][data-bs-login] [data-bs-login-card] .panel-body > :not([data-bs-login-field]) a:not([data-bs-login-submit]) { display: inline-block; margin: 2px 14px 2px 0; font-size: 13px !important; font-weight: 600 !important; }
   html[data-bahria-studio][data-bs-login] [data-bs-login-card] .panel-body > :not([data-bs-login-field]):not([data-bs-login-submit]) + :not([data-bs-login-field]):not([data-bs-login-submit]) { margin-top: 2px; }
 }
+
+/* The university's own "Welcome to Bahria University" heading (Dec 2026) is navy and cannot be read on the darkened photo; the card's own heading and the brand bar already say where you are. The footer is easier to read. */
+@media screen {
+  /* the university's "Welcome to Bahria University" heading, kept, in white on the photo in every theme and background mode (the dark layer over the photo is always there; its own navy cannot be read on it), with its gold lines and graduation cap */
+  html[data-bahria-studio][data-bs-login][data-bs-login] .portal-welcome { text-align: center; margin: 0 0 20px !important; padding: 0 !important; }
+  html[data-bahria-studio][data-bs-login][data-bs-login] .portal-welcome h1 { color: #fff !important; -webkit-text-fill-color: #fff !important; font-family: var(--bs-font) !important; font-size: clamp(24px, 3vw, 32px) !important; font-weight: 700 !important; letter-spacing: -.02em !important; text-shadow: 0 2px 14px #0009 !important; }
+  html[data-bahria-studio][data-bs-login][data-bs-login] .portal-welcome-divider { color: #fff !important; margin-top: 10px !important; }
+  html[data-bahria-studio][data-bs-login] .portal-welcome-divider::before, html[data-bahria-studio][data-bs-login] .portal-welcome-divider::after { background: var(--bs-gold, #e0b13a) !important; }
+  /* (the CMS page rule for footer#footer colours it as muted text with a line above; on the photo that reads as faded, so the id is matched here) */
+  html[data-bahria-studio][data-bs-login] footer#footer { color: #ffffffe0 !important; font-size: 12px !important; border: 0 !important; padding: 0 !important; opacity: 1 !important; }
+  html[data-bahria-studio][data-bs-login] footer#footer a { color: #fff !important; font-weight: 600; }
+}

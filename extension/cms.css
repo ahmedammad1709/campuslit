@@ -265,14 +265,14 @@
     & .bs-att-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: end; }
     & .bs-att-row b { font-size: calc(var(--bs-size) * 0.9); font-weight: 700; color: var(--bs-ink); }
     & .bs-att-row small { display: block; margin-top: 1px; font-size: calc(var(--bs-size) * 0.8); font-weight: 500; color: var(--bs-muted); }
-    & .bs-att-pct { font-size: calc(var(--bs-size) * 1); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tone); }
+    & .bs-att-pct { font-size: calc(var(--bs-size) * 1); font-weight: 700; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--tone) 68%, var(--bs-ink)); }
     & .bs-att-bar { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--bs-ink) 8%, var(--bs-surface)); overflow: hidden; }
     & .bs-att-bar i { display: block; height: 100%; border-radius: inherit; background: var(--tone); width: var(--w, 0%); transition: width .6s var(--bs-ease); }
     & .bs-att-row[data-level="ok"] { --tone: var(--bs-ok); } & .bs-att-row[data-level="warn"] { --tone: var(--bs-warn); } & .bs-att-row[data-level="bad"] { --tone: var(--bs-bad); }
     & .bs-att-row[data-level="none"] { --tone: var(--bs-muted); }
     & .bs-att-row[data-level="none"] .bs-att-bar i { opacity: .45; }
     & .bs-att-note { grid-column: 1 / -1; margin: 1px 0 0; font-size: calc(var(--bs-size) * 0.8); line-height: 1.4; color: var(--bs-muted); }
-    & .bs-att-row[data-level="bad"] .bs-att-note { color: var(--bs-bad); font-weight: 600; }
+    & .bs-att-row[data-level="bad"] .bs-att-note { color: color-mix(in srgb, var(--bs-bad) 68%, var(--bs-ink)); font-weight: 600; }
     & .bs-att-row[data-level="warn"] .bs-att-note { color: color-mix(in srgb, var(--bs-warn) 70%, var(--bs-ink)); }
     & .bs-att-summary { margin: 0 0 12px; padding: 9px 12px; border-radius: calc(var(--bs-r) * .8); background: color-mix(in srgb, var(--bs-ok) 10%, var(--bs-surface)); color: var(--bs-ink); font-size: calc(var(--bs-size) * 0.8667); font-weight: 600; }
     & .bs-att-summary[data-alert] { background: color-mix(in srgb, var(--bs-bad) 10%, var(--bs-surface)); }
@@ -329,10 +329,19 @@
     /* every card looks the same; the one you point at (or tab to) lights up, icon and button together, in the theme's accent */
     &[data-bs-page="entry"] .portal-card:is(:hover, :focus-within) .portal-btn { background: var(--bs-accent) !important; color: var(--bs-onAccent) !important; border-color: transparent !important; }
     &[data-bs-page="entry"] .portal-card:is(:hover, :focus-within) .portal-btn:hover { filter: brightness(1.08); }
-    &[data-bs-page="entry"] footer#footer { position: static; left: 0 !important; background: transparent !important; color: #ffffffa6 !important; border: 0 !important; text-align: center; }
+    &[data-bs-page="entry"] footer#footer { position: static; left: 0 !important; background: transparent !important; color: #ffffffdb !important; border: 0 !important; text-align: center; }
     &[data-bs-page="entry"] footer#footer a { color: #fff; }
 
     /* ---------- Emblem and professional role cards ---------- */
+    /* the university now draws its own crest before the brand name (Dec 2026); where Campuslit has put its crest in the bar, the portal's is not drawn twice */
+    & #header .bs-emblem ~ a.navbar-brand::before { content: none !important; display: none !important; }
+    /* the portal's own "Welcome to Bahria University" heading is navy on the campus photo: kept, in white, with its gold lines and cap, and it takes the place of Campuslit's own heading (which said the same) */
+    &[data-bs-page="entry"] .portal-welcome { text-align: center; margin: 0 auto 30px; padding: 0 !important; }
+    &[data-bs-page="entry"] .portal-welcome h1 { margin: 0; color: #fff !important; font-family: var(--bs-font) !important; font-size: clamp(28px, 3.4vw, 40px) !important; font-weight: 700 !important; letter-spacing: -.025em !important; text-shadow: 0 2px 14px #0009 !important; }
+    &[data-bs-page="entry"] .portal-welcome p { margin: 8px 0 0; color: #ffffffd9 !important; font-family: var(--bs-font) !important; font-size: calc(var(--bs-size) * 1.1) !important; font-style: normal !important; text-shadow: none !important; }
+    &[data-bs-page="entry"] .portal-welcome-divider { color: #fff !important; }
+    &[data-bs-page="entry"] .portal-welcome-divider::before, &[data-bs-page="entry"] .portal-welcome-divider::after { background: var(--bs-gold, #e0b13a) !important; }
+    &[data-bs-page="entry"] .overlay:has(.portal-welcome) .bs-landing-hero { display: none; }
     & .bs-emblem { flex: none; width: 36px; height: 36px; margin: 0 8px 0 4px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-gold) 75%, transparent); }
     &[data-bs-page="entry"] .bs-emblem { width: 44px; height: 44px; margin-left: 0; }
     &[data-bs-page="entry"] { scrollbar-width: none; }
@@ -509,6 +518,52 @@
     & .sp-field dt { color: var(--bs-muted); } & .sp-field dd { color: var(--bs-ink); }
     & .sp-action a { color: var(--bs-link); }
     & .sp-note { background: color-mix(in srgb, var(--bs-accent) 8%, var(--bs-surface)); border-color: var(--bs-line); border-left-color: var(--bs-accent); color: var(--bs-ink); border-radius: calc(var(--bs-r) * .9); }
+    /* ---------- Dashboard: the university's newer sections (.sd), in the chosen theme ---------- */
+    & .sd { --sd-line: var(--bs-line); --sd-mute: var(--bs-muted); --sd-text: var(--bs-ink); --sd-accent: var(--bs-accent); --sd-navy: var(--bs-ink); --sd-bg-soft: var(--bs-soft); --sd-good: var(--bs-ok); --sd-warn: var(--bs-warn); --sd-bad: var(--bs-bad); font-family: var(--bs-font); }
+    & .sd-hero { background: linear-gradient(135deg, var(--bs-nav), color-mix(in srgb, var(--bs-nav) 58%, var(--bs-accent))); color: var(--bs-navOn); border-radius: calc(var(--bs-r) + 6px); box-shadow: var(--bs-card-shadow); }
+    & .sd-hero::before, & .sd-hero::after { background: color-mix(in srgb, var(--bs-navOn) 8%, transparent); }
+    & .sd-hero h2 { color: var(--bs-navOn); font-family: var(--bs-font); font-weight: 700; letter-spacing: -.02em; }
+    & .sd-greeting, & .sd-date-day { color: color-mix(in srgb, var(--bs-navOn) 96%, var(--bs-nav)); }
+    & .sd-chip { background: color-mix(in srgb, var(--bs-navOn) 14%, transparent); border-color: color-mix(in srgb, var(--bs-navOn) 28%, transparent); color: var(--bs-navOn); }
+    & .sd-hero .sd-status { border-color: color-mix(in srgb, var(--bs-navOn) 35%, transparent); }
+    & .sd-date { background: color-mix(in srgb, var(--bs-navOn) 12%, transparent); border-color: color-mix(in srgb, var(--bs-navOn) 26%, transparent); color: var(--bs-navOn); }
+    & .sd-date-date { color: var(--bs-navOn); }
+    & .sd-photo { background: var(--bs-soft); }
+    & .sd-card { background: var(--bs-surface); border-color: var(--bs-line); border-radius: calc(var(--bs-r) + 4px); box-shadow: var(--bs-card-shadow); }
+    & .sd-card-head h3 { color: var(--bs-ink); font-family: var(--bs-font); font-weight: 800; }
+    & .sd-card-head-dark { background: var(--bs-soft); border-bottom: 1px solid var(--bs-line); }
+    & .sd-card-head-dark h3 .fas { color: var(--bs-accent); }
+    & .sd-badge, & .sd-semester-tag { background: color-mix(in srgb, var(--bs-accent) 14%, var(--bs-surface)); color: color-mix(in srgb, var(--bs-accent) 62%, var(--bs-ink)); }
+    & .sd-panel-hint { color: var(--bs-muted); }
+    /* Notifications: the older rules above are for the previous panel (a fixed 400px box); this card sizes itself, so they are put back */
+    & .sd .notification-container { height: auto; display: block; background: var(--bs-soft) !important; }
+    & .sd .notification-container .scroll-container { position: absolute; padding: 0 12px !important; }
+    & .sd #scroll-text { gap: 10px; animation-name: my-animation; }
+    & .sd-notice { background: var(--bs-surface); border-color: var(--bs-line); border-left-color: var(--bs-accent); }
+    & .sd-notice:nth-child(4n+2) { border-left-color: var(--bs-info); } & .sd-notice:nth-child(4n+3) { border-left-color: var(--bs-ok); } & .sd-notice:nth-child(4n+4) { border-left-color: var(--bs-warn); }
+    & .sd-notice-heading { color: var(--bs-ink); font-family: var(--bs-font); } & .sd-notice-heading .fas { color: var(--bs-accent); }
+    & .sd-notice-body { color: color-mix(in srgb, var(--bs-ink) 85%, var(--bs-muted)); } & .sd-notice a { color: var(--bs-link); }
+    /* Attendance Summary: the side panel; the chart itself is replaced by Campuslit's planner rows when they can be built (the rule for [data-bs-att] further up hides the chart) */
+    & .sd-att-side { background: color-mix(in srgb, var(--bs-soft) 55%, var(--bs-surface)); border-color: var(--bs-line); }
+    & .sd-att-side h4, & .sd-donut-label { color: var(--bs-ink); }
+    & .sd-donut-track { stroke: color-mix(in srgb, var(--bs-ink) 12%, var(--bs-surface)); }
+    & .sd-kv-label { color: color-mix(in srgb, var(--bs-ink) 85%, var(--bs-muted)); }
+    & #sdPresentHours { color: color-mix(in srgb, var(--bs-ok) 62%, var(--bs-ink)) !important; }
+    & .sd-kv-divider { border-top-color: var(--bs-line); }
+    & .sd-tag { background: color-mix(in srgb, var(--bs-accent) 12%, var(--bs-surface)); color: color-mix(in srgb, var(--bs-accent) 70%, var(--bs-ink)); border-color: color-mix(in srgb, var(--bs-accent) 28%, var(--bs-line)); }
+    & .sd-empty { color: var(--bs-muted); } & .sd-empty .fas { color: color-mix(in srgb, var(--bs-ink) 22%, var(--bs-surface)); }
+    & .sd .bs-att { max-height: 340px; overflow-y: auto; padding: 8px 6px 8px 2px; scrollbar-width: thin; }
+    /* Quick links: each keeps its own hue, mixed into the theme's surface so the text stays readable on light and dark themes */
+    & .sd-links a.sd-link:nth-child(n) { --c: var(--bs-accent); background: color-mix(in srgb, var(--c) 10%, var(--bs-surface)); color: var(--bs-ink); border: 1px solid color-mix(in srgb, var(--c) 20%, var(--bs-line)); }
+    & .sd-links a.sd-link:nth-child(5n+1) { --c: #2f73d9; } & .sd-links a.sd-link:nth-child(5n+2) { --c: #6a4bc4; } & .sd-links a.sd-link:nth-child(5n+3) { --c: #1e8e5a; } & .sd-links a.sd-link:nth-child(5n+4) { --c: #e08a12; } & .sd-links a.sd-link:nth-child(5n+5) { --c: #1b7f93; }
+    & .sd-links a.sd-link:nth-child(n) .sd-link-icon { background: color-mix(in srgb, var(--c) 18%, var(--bs-surface)); color: color-mix(in srgb, var(--c) 62%, var(--bs-ink)); }
+    /* Important deadlines: the same idea, with the theme's own good / warning / bad colours */
+    & .sd-deadline { --c: var(--bs-info); background: color-mix(in srgb, var(--c) 10%, var(--bs-surface)); border-color: color-mix(in srgb, var(--c) 30%, var(--bs-line)); color: var(--bs-ink); }
+    & .sd-due-bad { --c: var(--bs-bad); } & .sd-due-warn { --c: var(--bs-warn); } & .sd-due-ok { --c: var(--bs-ok); } & .sd-due-info { --c: var(--bs-info); }
+    & .sd-deadline .sd-deadline-icon { background: var(--bs-surface); color: color-mix(in srgb, var(--c) 70%, var(--bs-ink)); }
+    & .sd-deadline .sd-deadline-desc { color: color-mix(in srgb, var(--bs-muted) 70%, var(--bs-ink)); }
+    & .sd-deadline .sd-deadline-pill { background: color-mix(in srgb, var(--c) 18%, var(--bs-surface)); color: color-mix(in srgb, var(--c) 55%, var(--bs-ink)); }
+
     /* ---------- Sidebar folded to an icon rail (like the LMS) ----------
        The portal's own button adds #pageContainer.HideSideBar and the portal then hides the whole sidebar. Campuslit keeps a narrow rail of icons instead; the labels come back as a tooltip,
        and a menu with sub-pages opens the full sidebar again. */

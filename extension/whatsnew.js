@@ -4,6 +4,19 @@
   // One small record is kept in this browser when an update arrives ({ from, to }); the popup shows the news once, and closing it removes the record.
   const KEY = 'bahriaStudioNews';
   const RELEASES = Object.freeze([
+    Object.freeze({ version: '1.4.3', date: '12 December 2026', items: Object.freeze([
+      'When an assignment’s deadline time has passed but the Submit button is still there, its label now says “Time passed · Submit still open”.'
+    ]) }),
+    Object.freeze({ version: '1.4.2', date: '11 December 2026', items: Object.freeze([
+      'The university redesigned the CMS home page and the student sign-in page. Both follow your theme again.',
+      'One crest in the top bar instead of two, and the new “Welcome to Bahria University” heading is easy to read in white on the photo.',
+      'The footer on the sign-in page is brighter and easier to read.'
+    ]) }),
+    Object.freeze({ version: '1.4.1', date: '6 December 2026', items: Object.freeze([
+      'The university redesigned the Dashboard too. It is now in your theme’s colours: the welcome banner, Notifications, Attendance Summary, Quick Links and Important Deadlines.',
+      'The attendance planner and Next class are back on the Dashboard.',
+      'Thesis Dashboard and Convocation open the Dashboard with a message from the university; they now follow your theme as well. Red attendance percentages are easier to read in dark themes.'
+    ]) }),
     Object.freeze({ version: '1.4.0', date: '4 December 2026', items: Object.freeze([
       'The university redesigned the Time Table and Profile pages. Both are now in your theme’s colours again, with every text readable.',
       'Today’s classes now sit right under the Time Table heading, and keep themselves up to date: Done, In progress, Up next and the classes-remaining count follow the clock.',

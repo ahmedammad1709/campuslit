@@ -61,6 +61,8 @@ test('status: the portal wins over a wrong device clock', () => {
   // the portal still shows an upload box but the device clock is past the deadline: say so instead of claiming it is closed
   assert.equal(D.classify({ deadlineMs: at, portalClosed: false, hasControl: true }, at + h).state, 'check');
   assert.equal(D.describe(D.classify({ deadlineMs: at, portalClosed: false }, at + h)), 'Open. Check the deadline on the portal');
+  assert.equal(D.describe(D.classify({ deadlineMs: at, portalClosed: false, hasControl: true }, at + h)), 'Time passed \u00b7 Submit still open', 'time over, the upload button still there');
+  assert.equal(D.describe(D.classify({ deadlineMs: NaN, hasControl: true, portalClosed: false }, at + h)), 'Open. Check the deadline on the portal', 'no readable deadline: never says the time has passed');
   // no portal word at all: the date decides
   assert.equal(D.classify({ deadlineMs: at, portalClosed: null }, at + h).state, 'closed');
   assert.equal(D.classify({ deadlineMs: at, portalClosed: null }, at - h).state, 'open');

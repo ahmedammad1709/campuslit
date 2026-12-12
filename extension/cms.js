@@ -175,12 +175,13 @@
     return list;
   }
   function dashboardAttendance() {
-    const body = document.querySelector('.attendance-container .attendance-body');
+    // the older Dashboard keeps the chart in .attendance-body; the newer one (December 2026) in .sd-att-chart, beside its Overall Attendance panel
+    const body = document.querySelector('.attendance-container .attendance-body') || document.querySelector('#pageContent .sd-att .sd-att-chart');
     if (!body || body.querySelector('.bs-att')) return;
     let data = null;
     for (const script of document.querySelectorAll('script:not([src])')) {
       const text = script.textContent;
-      if (!text.includes('renderAttendanceSummaryChart(')) continue;
+      if (!text.includes('renderAttendanceSummaryChart(') && !text.includes('renderAttendanceSemester(')) continue;
       data = AT() ? AT().extractCourses(text) : null;
       if (data) break;
     }
@@ -360,7 +361,7 @@
     const lib = NC(); if (!lib) return;
     lib.mount(document, {
       on: nextOn, suggest: { href: TIMETABLE_URL },
-      place(node) { const panel = document.querySelector('#pageContent .notification-container'), row = panel && panel.closest('.row'); if (!row) return false; row.before(node); return true; }
+      place(node) { const panel = document.querySelector('#pageContent .notification-container'), row = panel && (panel.closest('.row') || panel.closest('.sd-row')); if (!row) return false; row.before(node); return true; }
     });
   }
   const longDate = ymd => { const m = /^(\d{4})(\d{2})(\d{2})$/.exec(ymd || ''); return m ? +m[3] + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+m[2] - 1] + ' ' + m[1] : ''; };
