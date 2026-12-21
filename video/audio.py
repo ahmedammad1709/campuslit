@@ -64,7 +64,7 @@ for line in sc["lines"]:
     if mine: run("-i", mine, "-ac", "1", raw); source = "your recording"
     else: tts(line["text"], raw); source = "synthetic voice"
     if line.get("slowTail"): raw = slow_tail(raw, line["slowTail"])
-    run("-i", raw, "-af", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse," + CLEAN, "-ac", "1", clean)
+    run("-i", raw, "-af", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse," + ("aresample=44100" if line.get("raw") else CLEAN), "-ac", "1", clean)
     data, rate = sf.read(clean, dtype="float32")
     lines.append({**line, "path": clean, "duration": len(data) / rate, "source": source})
     print(f'{line["id"]:6s} {source:15s} {len(data) / rate:5.2f}s  at {line["at"]}s', flush=True)

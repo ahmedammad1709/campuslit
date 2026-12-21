@@ -45,7 +45,8 @@ const evaluate = async expression => { const r = await call('Runtime.evaluate', 
 
 try {
   await call('Runtime.enable'); await call('Page.enable');
-  await call('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+  const dsf = Number(args.dsf || 1);   // --dsf 2: a phone-sized layout drawn at twice the pixels
+  await call('Emulation.setDeviceMetricsOverride', { width: W / dsf, height: H / dsf, deviceScaleFactor: dsf, mobile: false });
   // every picture reads "Good morning", whatever time it is when this runs
   await call('Page.addScriptToEvaluateOnNewDocument', { source: 'Date.prototype.getHours = function () { return 10; };' });
   const isCover = Boolean(args.cover);                      // --cover: the Instagram cover image instead of the video

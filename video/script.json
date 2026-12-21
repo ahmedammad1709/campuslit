@@ -1594,5 +1594,639 @@
         "at": 39
       }
     ]
+  },
+  "quickfill": {
+    "duration": 32,
+    "music": {
+      "bpm": 112,
+      "drop": 2.45,
+      "breakdown": [
+        [
+          25.6,
+          26.6
+        ]
+      ],
+      "fade": 30.8,
+      "level": -20,
+      "pump": 0.45
+    },
+    "lines": [
+      {
+        "id": "survey",
+        "raw": true,
+        "at": 0.35,
+        "text": "Evaluation forms on the CMS are now filled automatically by the Campuslit browser extension. See, you just select the option you want, left diagonal, right diagonal or random. And it completes all the options. For the gender, age group and all that stuff, you just fill it once. Tick Remember and Campuslit remembers it for the next form. Once you click submit, it takes you to the next form and fills it just like the previous one. So go check it out and share your thoughts. Thanks."
+      }
+    ],
+    "sfx": [
+      {
+        "id": "tick0",
+        "kind": "tick",
+        "at": 0.55,
+        "gain": -4
+      },
+      {
+        "id": "tick1",
+        "kind": "tick",
+        "at": 1.1,
+        "gain": -4
+      },
+      {
+        "id": "tick2",
+        "kind": "tick",
+        "at": 1.65,
+        "gain": -4
+      },
+      {
+        "id": "riser3",
+        "kind": "riser",
+        "at": 0.57,
+        "gain": -10
+      },
+      {
+        "id": "hit4",
+        "kind": "hit",
+        "at": 2.17,
+        "gain": -4
+      },
+      {
+        "id": "pop5",
+        "kind": "pop",
+        "at": 3.545,
+        "gain": -3
+      },
+      {
+        "id": "whoosh6",
+        "kind": "whoosh",
+        "at": 4.69,
+        "gain": -7
+      },
+      {
+        "id": "swish7",
+        "kind": "swish",
+        "at": 6.14,
+        "gain": -10
+      },
+      {
+        "id": "tick8",
+        "kind": "tick",
+        "at": 7.07,
+        "gain": -1
+      },
+      {
+        "id": "tick9",
+        "kind": "tick",
+        "at": 8.1,
+        "gain": -1
+      },
+      {
+        "id": "tick10",
+        "kind": "tick",
+        "at": 8.95,
+        "gain": -1
+      },
+      {
+        "id": "tick11",
+        "kind": "tick",
+        "at": 9.72,
+        "gain": -1
+      },
+      {
+        "id": "pop12",
+        "kind": "pop",
+        "at": 7.07,
+        "gain": -16
+      },
+      {
+        "id": "pop13",
+        "kind": "pop",
+        "at": 7.155,
+        "gain": -16
+      },
+      {
+        "id": "pop14",
+        "kind": "pop",
+        "at": 7.24,
+        "gain": -16
+      },
+      {
+        "id": "pop15",
+        "kind": "pop",
+        "at": 7.325,
+        "gain": -16
+      },
+      {
+        "id": "pop16",
+        "kind": "pop",
+        "at": 7.41,
+        "gain": -16
+      },
+      {
+        "id": "whoosh17",
+        "kind": "whoosh",
+        "at": 10.21,
+        "gain": -9
+      },
+      {
+        "id": "ding18",
+        "kind": "ding",
+        "at": 12.18,
+        "gain": -11
+      },
+      {
+        "id": "swish19",
+        "kind": "swish",
+        "at": 12.51,
+        "gain": -9
+      },
+      {
+        "id": "tick20",
+        "kind": "tick",
+        "at": 13.42,
+        "gain": -3
+      },
+      {
+        "id": "tick21",
+        "kind": "tick",
+        "at": 14.15,
+        "gain": -3
+      },
+      {
+        "id": "swish22",
+        "kind": "swish",
+        "at": 15.41,
+        "gain": -9
+      },
+      {
+        "id": "tick23",
+        "kind": "tick",
+        "at": 17.41,
+        "gain": -1
+      },
+      {
+        "id": "pop24",
+        "kind": "pop",
+        "at": 18.63,
+        "gain": -5
+      },
+      {
+        "id": "swish25",
+        "kind": "swish",
+        "at": 20.42,
+        "gain": -9
+      },
+      {
+        "id": "tick26",
+        "kind": "tick",
+        "at": 21.47,
+        "gain": 0
+      },
+      {
+        "id": "whoosh27",
+        "kind": "whoosh",
+        "at": 21.39,
+        "gain": -9
+      },
+      {
+        "id": "ding28",
+        "kind": "ding",
+        "at": 21.89,
+        "gain": -9
+      },
+      {
+        "id": "whoosh29",
+        "kind": "whoosh",
+        "at": 22.11,
+        "gain": -8
+      },
+      {
+        "id": "pop30",
+        "kind": "pop",
+        "at": 23.67,
+        "gain": -13
+      },
+      {
+        "id": "pop31",
+        "kind": "pop",
+        "at": 23.76,
+        "gain": -13
+      },
+      {
+        "id": "pop32",
+        "kind": "pop",
+        "at": 23.85,
+        "gain": -13
+      },
+      {
+        "id": "pop33",
+        "kind": "pop",
+        "at": 23.94,
+        "gain": -13
+      },
+      {
+        "id": "pop34",
+        "kind": "pop",
+        "at": 24.03,
+        "gain": -13
+      },
+      {
+        "id": "swish35",
+        "kind": "swish",
+        "at": 24.48,
+        "gain": -10
+      },
+      {
+        "id": "pop36",
+        "kind": "pop",
+        "at": 25.03,
+        "gain": -8
+      },
+      {
+        "id": "whoosh37",
+        "kind": "whoosh",
+        "at": 25.39,
+        "gain": -7
+      },
+      {
+        "id": "hit38",
+        "kind": "hit",
+        "at": 25.89,
+        "gain": -6
+      },
+      {
+        "id": "ding39",
+        "kind": "ding",
+        "at": 26.84,
+        "gain": -12
+      },
+      {
+        "id": "pop40",
+        "kind": "pop",
+        "at": 27.37,
+        "gain": -6
+      }
+    ]
+  },
+  "quickfill_ai": {
+    "duration": 39,
+    "music": {
+      "bpm": 112,
+      "drop": 5.27,
+      "breakdown": [
+        [
+          32.11000000000001,
+          33.010000000000005
+        ]
+      ],
+      "fade": 37.8,
+      "level": -20,
+      "pump": 0.45
+    },
+    "lines": [
+      {
+        "id": "qa_hook",
+        "bot": true,
+        "text": "Still filling evaluation forms, one by one?",
+        "at": 0.25
+      },
+      {
+        "id": "qa_01",
+        "bot": true,
+        "text": "Evaluation forms on the CMS are now filled automatically",
+        "at": 3.27
+      },
+      {
+        "id": "qa_02",
+        "bot": true,
+        "text": "by the Campuslit browser extension.",
+        "at": 7.19
+      },
+      {
+        "id": "qa_03",
+        "bot": true,
+        "text": "See, you just select the option you want,",
+        "at": 9.75
+      },
+      {
+        "id": "qa_04",
+        "bot": true,
+        "text": "left diagonal,",
+        "at": 12.02
+      },
+      {
+        "id": "qa_05",
+        "bot": true,
+        "text": "right diagonal",
+        "at": 13.52
+      },
+      {
+        "id": "qa_06",
+        "bot": true,
+        "text": "or random.",
+        "at": 15.01
+      },
+      {
+        "id": "qa_07",
+        "bot": true,
+        "text": "And it completes all the options.",
+        "at": 16.31
+      },
+      {
+        "id": "qa_08",
+        "bot": true,
+        "text": "For the gender, age group and all that stuff,",
+        "at": 18.62
+      },
+      {
+        "id": "qa_09",
+        "bot": true,
+        "text": "you just fill it once.",
+        "at": 21.24
+      },
+      {
+        "id": "qa_10",
+        "bot": true,
+        "text": "Tick Remember and Campuslit remembers it for the next form.",
+        "at": 22.78
+      },
+      {
+        "id": "qa_11",
+        "bot": true,
+        "text": "Once you click submit,",
+        "at": 26.79
+      },
+      {
+        "id": "qa_12",
+        "bot": true,
+        "text": "it takes you to the next form",
+        "at": 28.39
+      },
+      {
+        "id": "qa_13",
+        "bot": true,
+        "text": "and fills it just like the previous one.",
+        "at": 30
+      },
+      {
+        "id": "qa_14",
+        "bot": true,
+        "text": "So go check it out and share your thoughts.",
+        "at": 32.81
+      },
+      {
+        "id": "qa_15",
+        "bot": true,
+        "text": "Thanks!",
+        "at": 35.08
+      }
+    ],
+    "sfx": [
+      {
+        "id": "tick0",
+        "kind": "tick",
+        "at": 0.55,
+        "gain": -4
+      },
+      {
+        "id": "tick1",
+        "kind": "tick",
+        "at": 1.1,
+        "gain": -4
+      },
+      {
+        "id": "tick2",
+        "kind": "tick",
+        "at": 1.65,
+        "gain": -4
+      },
+      {
+        "id": "riser3",
+        "kind": "riser",
+        "at": 4.11,
+        "gain": -10
+      },
+      {
+        "id": "hit4",
+        "kind": "hit",
+        "at": 5.71,
+        "gain": -4
+      },
+      {
+        "id": "pop5",
+        "kind": "pop",
+        "at": 7.265,
+        "gain": -3
+      },
+      {
+        "id": "whoosh6",
+        "kind": "whoosh",
+        "at": 8.65,
+        "gain": -7
+      },
+      {
+        "id": "swish7",
+        "kind": "swish",
+        "at": 10.1,
+        "gain": -10
+      },
+      {
+        "id": "tick8",
+        "kind": "tick",
+        "at": 10.83,
+        "gain": -1
+      },
+      {
+        "id": "tick9",
+        "kind": "tick",
+        "at": 12.02,
+        "gain": -1
+      },
+      {
+        "id": "tick10",
+        "kind": "tick",
+        "at": 13.52,
+        "gain": -1
+      },
+      {
+        "id": "tick11",
+        "kind": "tick",
+        "at": 15.01,
+        "gain": -1
+      },
+      {
+        "id": "pop12",
+        "kind": "pop",
+        "at": 10.83,
+        "gain": -16
+      },
+      {
+        "id": "pop13",
+        "kind": "pop",
+        "at": 10.915,
+        "gain": -16
+      },
+      {
+        "id": "pop14",
+        "kind": "pop",
+        "at": 11,
+        "gain": -16
+      },
+      {
+        "id": "pop15",
+        "kind": "pop",
+        "at": 11.085,
+        "gain": -16
+      },
+      {
+        "id": "pop16",
+        "kind": "pop",
+        "at": 11.17,
+        "gain": -16
+      },
+      {
+        "id": "whoosh17",
+        "kind": "whoosh",
+        "at": 16.11,
+        "gain": -9
+      },
+      {
+        "id": "ding18",
+        "kind": "ding",
+        "at": 17.6,
+        "gain": -11
+      },
+      {
+        "id": "swish19",
+        "kind": "swish",
+        "at": 18.12,
+        "gain": -9
+      },
+      {
+        "id": "tick20",
+        "kind": "tick",
+        "at": 19.05,
+        "gain": -3
+      },
+      {
+        "id": "tick21",
+        "kind": "tick",
+        "at": 19.76,
+        "gain": -3
+      },
+      {
+        "id": "swish22",
+        "kind": "swish",
+        "at": 21.04,
+        "gain": -9
+      },
+      {
+        "id": "tick23",
+        "kind": "tick",
+        "at": 22.92,
+        "gain": -1
+      },
+      {
+        "id": "pop24",
+        "kind": "pop",
+        "at": 24.24,
+        "gain": -5
+      },
+      {
+        "id": "swish25",
+        "kind": "swish",
+        "at": 26.44,
+        "gain": -9
+      },
+      {
+        "id": "tick26",
+        "kind": "tick",
+        "at": 27.37,
+        "gain": 0
+      },
+      {
+        "id": "whoosh27",
+        "kind": "whoosh",
+        "at": 27.29,
+        "gain": -9
+      },
+      {
+        "id": "ding28",
+        "kind": "ding",
+        "at": 27.79,
+        "gain": -9
+      },
+      {
+        "id": "whoosh29",
+        "kind": "whoosh",
+        "at": 28.15,
+        "gain": -8
+      },
+      {
+        "id": "pop30",
+        "kind": "pop",
+        "at": 30.12,
+        "gain": -13
+      },
+      {
+        "id": "pop31",
+        "kind": "pop",
+        "at": 30.21,
+        "gain": -13
+      },
+      {
+        "id": "pop32",
+        "kind": "pop",
+        "at": 30.3,
+        "gain": -13
+      },
+      {
+        "id": "pop33",
+        "kind": "pop",
+        "at": 30.39,
+        "gain": -13
+      },
+      {
+        "id": "pop34",
+        "kind": "pop",
+        "at": 30.48,
+        "gain": -13
+      },
+      {
+        "id": "swish35",
+        "kind": "swish",
+        "at": 30.79,
+        "gain": -10
+      },
+      {
+        "id": "pop36",
+        "kind": "pop",
+        "at": 31.34,
+        "gain": -8
+      },
+      {
+        "id": "whoosh37",
+        "kind": "whoosh",
+        "at": 32.01,
+        "gain": -7
+      },
+      {
+        "id": "hit38",
+        "kind": "hit",
+        "at": 32.51,
+        "gain": -6
+      },
+      {
+        "id": "ding39",
+        "kind": "ding",
+        "at": 33.46,
+        "gain": -12
+      },
+      {
+        "id": "pop40",
+        "kind": "pop",
+        "at": 33.79,
+        "gain": -6
+      }
+    ]
   }
 }

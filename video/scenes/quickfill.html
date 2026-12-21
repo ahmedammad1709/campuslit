@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campuslit: Quick fill reel</title>
+<style>
+  @font-face { font-family: 'Sora'; src: url('/fonts/sora-latin.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Jakarta'; src: url('/fonts/jakarta-latin.woff2') format('woff2'); font-weight: 100 900; }
+  * { box-sizing: border-box; transition: none !important; animation: none !important; }
+  html, body { margin: 0; width: 540px; height: 960px; overflow: clip; background: #07122b; }
+  body { font-family: 'Jakarta', 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 540px; height: 960px; overflow: clip; }
+  /* clip, not hidden: a page in a frame scrolling itself must never move the picture */
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  #bg { position: absolute; inset: 0; }
+  #grid { position: absolute; inset: -40px; opacity: .5; background-image: radial-gradient(rgba(150,175,255,.16) 1px, transparent 1.4px); background-size: 26px 26px; }
+
+  /* ---------- the browser window with the invented form ---------- */
+  #win { position: absolute; left: 14px; width: 512px; border-radius: 22px; overflow: clip; background: #f3f5fa; box-shadow: 0 30px 70px rgba(0,4,22,.55), 0 0 0 1px rgba(255,255,255,.14); transform-origin: 50% 40%; }
+  #bar { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #fff; border-bottom: 1px solid #e0e6f2; }
+  #bar i { width: 9px; height: 9px; border-radius: 50%; background: #d5dbea; }
+  #bar span { margin: 0 auto; padding: 3px 16px; border-radius: 99px; background: #eef1f8; color: #58698a; font-size: 11.5px; font-weight: 600; }
+  #view { position: relative; overflow: clip; background: #f3f5fa; }
+  .pane { position: absolute; left: 0; width: 512px; overflow: clip; }
+  .slide { position: absolute; inset: 0; overflow: clip; background: #f3f5fa; }
+  iframe { position: absolute; left: 0; top: 0; width: 1024px; height: 1180px; border: 0; transform-origin: 0 0; }
+  #split { position: absolute; left: 0; width: 512px; height: 5px; background: #f2b84b; box-shadow: 0 0 16px rgba(242,184,75,.9); }
+
+  /* ---------- overlays ---------- */
+  .pill { position: absolute; border-radius: 9px; border: 2.5px solid #f2a81d; background: rgba(242,184,75,.24); box-shadow: 0 0 14px rgba(242,184,75,.8); mix-blend-mode: multiply; }
+  .ring { position: absolute; border-radius: 14px; border: 3px solid #f2a81d; box-shadow: 0 0 0 4px rgba(242,184,75,.28), 0 0 24px rgba(242,184,75,.8); }
+  .tag { position: absolute; padding: 5px 13px; border-radius: 99px; background: #17a05c; color: #fff; font: 800 14px 'Jakarta'; white-space: nowrap; box-shadow: 0 8px 20px rgba(10,80,45,.4); }
+  #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 40px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+  .ripple { position: absolute; border-radius: 50%; border: 3px solid #f2b84b; background: rgba(242,184,75,.22); }
+
+  #brand { position: absolute; top: 28px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 10px; color: #fff; font: 800 23px 'Sora'; }
+  #brand img { width: 36px; height: 36px; border-radius: 9px; }
+  #brand small { margin-left: 2px; padding: 4px 11px; border-radius: 99px; background: rgba(255,255,255,.12); font: 700 12px 'Jakarta'; color: #cdd9fb; }
+  #chip { position: absolute; top: 23px; left: 0; right: 0; display: flex; justify-content: center; }
+  #chip span { padding: 9px 22px; border-radius: 99px; background: #f2b84b; color: #0b1d40; font: 800 21px 'Sora'; box-shadow: 0 10px 30px rgba(242,184,75,.45); white-space: nowrap; }
+
+  .head { position: absolute; left: 24px; right: 24px; top: 112px; text-align: center; color: #fff; font-family: 'Sora'; }
+  .head .a { font-size: 33px; font-weight: 700; line-height: 1.22; }
+  .head .b { margin-top: 8px; font-size: 56px; font-weight: 800; line-height: 1.08; color: #f2b84b; letter-spacing: -.02em; }
+  #lock { position: absolute; left: 0; right: 0; top: 104px; text-align: center; color: #fff; font-family: 'Sora'; }
+  #lock img { width: 104px; height: 104px; border-radius: 26px; box-shadow: 0 18px 44px rgba(47,91,234,.55); }
+  #lock div { margin-top: 12px; font-size: 46px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+  #lock p { margin: 6px 0 0; font: 700 18px 'Jakarta'; color: #f2b84b; letter-spacing: .04em; }
+
+  #cap { position: absolute; left: 30px; right: 30px; top: 712px; height: 100px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 4px 7px; font: 800 27px/1.22 'Sora'; letter-spacing: -.01em; }
+  #cap span { padding: 1px 6px 3px; border-radius: 9px; color: #fff; text-shadow: 0 2px 12px rgba(0,4,22,.95), 0 0 3px rgba(0,4,22,.9); }
+  #cap span.on { background: #f2b84b; color: #0b1d40; text-shadow: none; }
+  #cap span.later { opacity: .38; }
+
+  #end { position: absolute; inset: 0; color: #fff; text-align: center; font-family: 'Sora'; }
+  #end .in { position: absolute; left: 0; right: 0; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .bit { position: absolute; width: 8px; height: 13px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="grid"></div>
+
+  <div class="head" id="h1"><div class="a">Still filling<br>evaluation forms</div><div class="b">one by one?</div></div>
+  <div class="head" id="h2"><div class="a">Now they fill</div><div class="b">in one press.</div></div>
+  <div id="lock"><img src="/icons/icon-128.png" alt=""><div>Campuslit</div><p>BROWSER EXTENSION</p></div>
+
+  <div id="brand"><img src="/icons/icon-128.png" alt="">Campuslit <small>Bahria CMS</small></div>
+
+  <div id="win">
+    <div id="bar"><i></i><i></i><i></i><span>cms.bahria.edu.pk/Sys/Student/QualityAssurance</span></div>
+    <div id="view">
+      <div class="pane" id="main">
+        <div class="slide" id="slideA"><iframe id="formA" src="/__shots/portal/evalform.html" scrolling="no"></iframe></div>
+        <div class="slide" id="slideL"><iframe id="list" src="/__shots/portal/list.html?sent" scrolling="no"></iframe></div>
+        <div class="slide" id="slideB"><iframe id="formB" src="/__shots/portal/evalform.html?form=2" scrolling="no"></iframe></div>
+      </div>
+      <div class="pane" id="topPane"><div class="slide"><iframe id="card" src="/__shots/portal/evalform.html" scrolling="no"></iframe></div></div>
+      <div id="split"></div>
+    </div>
+  </div>
+
+  <div class="layer" id="marks"></div>
+  <div class="layer" id="fx"></div>
+  <div id="chip"><span></span></div>
+  <div id="cap"></div>
+  <div id="end">
+    <div class="in" id="e1" style="top:104px"><img src="/icons/icon-128.png" alt="" style="width:128px;height:128px;border-radius:32px;box-shadow:0 22px 56px rgba(47,91,234,.6)"></div>
+    <div class="in" id="e2" style="top:250px;font-size:58px;font-weight:800;letter-spacing:-.025em">Campuslit</div>
+    <div class="in" id="e3" style="top:334px;font-size:23px;font-weight:700;line-height:1.35">Evaluation forms,<br><span style="color:#f2b84b">one press each.</span></div>
+    <div class="in" id="e4" style="top:426px;display:flex;justify-content:center;gap:10px;font:800 17px 'Jakarta'"><span style="padding:11px 22px;border-radius:13px;background:#fff;color:#0b1d40">Chrome</span><span style="padding:11px 22px;border-radius:13px;background:#fff;color:#0b1d40">Firefox</span></div>
+    <div class="in" id="e5" style="top:486px;font:700 16px 'Jakarta';color:#cdd9fb">Free · <b id="count">2,000+</b> installs</div>
+    <div class="in" id="e6" style="top:528px"><span id="bio" style="display:inline-block;padding:15px 40px;border-radius:99px;background:#f2b84b;color:#0b1d40;font-size:24px;font-weight:800;box-shadow:0 16px 40px rgba(242,184,75,.45)">Link in bio</span></div>
+    <div class="in" id="e7" style="top:610px"><span style="display:inline-block;padding:10px 20px;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.13);font:700 16px 'Jakarta'">💬 Tell me what you think</span></div>
+    <div class="in" id="e8" style="top:668px;font:600 12.5px 'Jakarta';color:#93a5d4">You check, you press Submit · Unofficial student project</div>
+  </div>
+  <svg id="cursor" viewBox="0 0 24 28"><path d="M3 2 L3 22 L8.4 17.2 L11.6 25 L15.6 23.3 L12.4 15.8 L19.6 15.6 Z" fill="#fff" stroke="#0b1d40" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <div id="flash"></div>
+</div>
+<script src="/__video/quickfill.js"></script>
+</body>
+</html>
