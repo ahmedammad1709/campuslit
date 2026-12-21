@@ -35,15 +35,16 @@ WHAT YOU GET
 • Attendance planner: for each course, how many hours you can still miss and finish above 75%, worked out from your credit hours and the semester length you choose.
 • Time table: a compact day board or a one-page week calendar, and an "Add to calendar" button that downloads your classes as a calendar file you can open in Google, Apple or Outlook calendar.
 • Notifications (optional; Campuslit asks once and does nothing until you say yes): desktop alerts when attendance is marked present or absent, quiz marks are uploaded, a new assignment or lecture note appears, and 2 days, 24 hours and 7 hours before a deadline. You choose each one in settings. The CMS signs you out quickly, so attendance alerts usually arrive when you next sign in to it; the rest is checked in the background.
+• Evaluation forms: one press fills the ratings on the course and teacher evaluation forms (same answer, diagonal or random), shows how many are left, and opens the next one after you press Submit. Campuslit never presses Submit for you.
 • Quick search: press Ctrl+K (Cmd+K on a Mac) or / to jump to any page in the portal's menu.
 • A short welcome and tour the first time you open it (skip it any time), and one small hint beside each new feature the first time it appears. Tips, the tour and the opening animation can all be switched off in settings.
 • A calmer sign-in page and portal chooser.
 
 PRIVATE BY DESIGN
 • There is no server, no account, no analytics and no remote code. Campuslit sends nothing to us or to anyone else. With notifications off (the default) it makes no requests at all; if you turn them on, it opens pages on lms.bahria.edu.pk and cms.bahria.edu.pk with your own sign-in, and nowhere else.
-• It never reads your password or anything you type into the portal.
+• It never reads your password or anything you type into the portal. On evaluation forms it reads which choices are ticked, and remembers your answers to the non-rating questions only if you ask.
 • To draw the extra screens it reads text the page already shows (course names, attendance hours, deadlines), in your browser's memory only.
-• What it stores, on your device only: your appearance choices, and (only if you leave assignment reminders on) a short note of your open assignments (course, title, deadline), and a few yes/no flags for the tips you have seen. Settings has buttons to forget the note and to show the tips again, and turning reminders off deletes the note.
+• What it stores, on your device only: your appearance choices, and (only if you leave assignment reminders on) a short note of your open assignments (course, title, deadline), a few yes/no flags for the tips you have seen, and (only if you tick Remember on an evaluation form) your answers to its non-rating questions. Settings has buttons to forget the note and to show the tips again, and turning reminders off deletes the note.
 • The code is open source (MIT): https://github.com/ahmedammad1709/campuslit
 
 GOOD TO KNOW
@@ -55,13 +56,13 @@ GOOD TO KNOW
 ## Single purpose (Chrome Web Store)
 
 Restyle the Bahria University student CMS and LMS in the browser, with a few helpers built from information those pages already show
-(attendance planner, assignment due dates and reminders, time-table export, page search) and, if the user turns it on, tell the user about new work, marks, attendance and deadlines with desktop notifications.
+(attendance planner, assignment due dates and reminders, time-table export, page search), fill the rating choices on the university's evaluation forms when the student presses a button and, if the user turns it on, tell the user about new work, marks, attendance and deadlines with desktop notifications.
 
 ## Permission justifications
 
 | Permission | Why it is needed |
 | --- | --- |
-| `storage` | Remembers the chosen theme and layout options, the semester length for the attendance planner, the time-table view, and the optional assignment-reminder note. Everything stays in the browser's extension storage on this device. |
+| `storage` | Remembers the chosen theme and layout options, the semester length for the attendance planner, the time-table view, the optional assignment-reminder note and, only if the student asks, their answers to the non-rating questions of evaluation forms. Everything stays in the browser's extension storage on this device. |
 | `notifications` | Shows the optional alerts the user chooses in settings (new assignments, marks, attendance, lecture notes, deadlines). Nothing is shown unless the user turns notifications on. |
 | `alarms` | Wakes the background worker every 15 minutes to work out deadline reminders and, at the interval the user chose (1 to 8 hours), look at the portals. |
 | Access to `lms.bahria.edu.pk` and `cms.bahria.edu.pk` (host permissions) | The background worker reads the same pages the student would open (assignments, quizzes, lecture notes, the CMS dashboard) with the browser's own signed-in session, to notice changes. It never signs in, never handles a password and contacts no other site. |
@@ -73,14 +74,20 @@ There are no other permissions, no host permissions beyond those two sites, no r
 ## Data-use answers
 
 - Does the extension collect or transmit user data? **No.** Nothing is sent to the developer or any third party. The only network access is the optional notifications worker, which requests pages from `lms.bahria.edu.pk` and `cms.bahria.edu.pk` with the user's own session (`connect-src` is limited to those two hosts; `fetch` exists in `background.js` only; no remote scripts or fonts).
-- Data types to tick (Chrome "Privacy practices"): **Website content** and **Personally identifiable information**. Chrome's user-data FAQ counts any handling of user data, including data that is only processed or stored on the device and never sent anywhere, so the form must say what the extension touches: it reads text the portal already shows (course names, attendance hours, assignment titles and deadlines, the class schedule, menu links: *website content*, with a short note of open assignments kept locally) and the student's first name for the greeting (*personally identifiable information*, held in memory only). Leave authentication, financial, health, location, web history, personal communications and user activity **unticked**: it never reads passwords or form entries, and it logs no keystrokes or clicks. The privacy policy (sections 2 and 3) describes exactly this.
+- Data types to tick (Chrome "Privacy practices"): **Website content** and **Personally identifiable information**. Chrome's user-data FAQ counts any handling of user data, including data that is only processed or stored on the device and never sent anywhere, so the form must say what the extension touches: it reads text the portal already shows (course names, attendance hours, assignment titles and deadlines, the class schedule, menu links: *website content*, with a short note of open assignments kept locally) and the student's first name for the greeting (*personally identifiable information*, held in memory only). Also tick **Health information**: if the student ticks Remember on an evaluation form, the answer to its disability question is kept on the device. Leave authentication, financial, location, web history, personal communications and user activity **unticked**: it never reads passwords or typed text (from forms, only which choices are ticked on evaluation forms), and it logs no keystrokes or clicks. The privacy policy (sections 2 and 3) describes exactly this.
 - Certify: not sold to third parties, not used for purposes unrelated to the single purpose, not used for creditworthiness or lending.
 - Firefox: `data_collection_permissions` is `required: ["none"]` (already in the Firefox build).
 - Remote code: **No.**
 
 ## Notes for the store reviewer
 
-Paste into the "test instructions" / "notes to reviewer" field:
+Short version for this update (under 500 characters, for the Chrome "test instructions" box):
+
+```
+Version 1.5.0 adds a helper for the course and teacher evaluation forms on cms.bahria.edu.pk (survey.js). Nothing is filled until the student presses a button. It never presses Submit. After the portal confirms a submission it opens the next form and repeats the chosen fill (can be unticked). Answers to non-rating questions are stored on the device only if the student ticks Remember. No new permissions and no network requests. Plain, unminified JavaScript.
+```
+
+Paste into the "notes to reviewer" field (Firefox), with the short version above it:
 
 ```
 The extension only does something on cms.bahria.edu.pk and lms.bahria.edu.pk, which need a university student login that I cannot hand to a reviewer.

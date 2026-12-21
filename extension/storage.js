@@ -6,6 +6,7 @@
   const newsKey = BahriaWhatsNew.KEY;   // the one-time "what's new" after an update
   const timetableKey = 'bahriaStudioTimetable';   // the classes behind the dashboards' next-class card (day, time, title, room)
   const remindersKey = 'bahriaStudioReminders';   // the short note behind the assignment reminder (course, title, deadline)
+  const surveyKey = 'bahriaStudioSurvey';   // what the student asked to have remembered on evaluation forms
   const isExtension = Boolean(api?.runtime?.id);
   globalThis.StudioStorage = {
     isExtension,
@@ -20,7 +21,7 @@
       return settings;
     },
     async clear() {
-      if (isExtension) await api.storage.local.remove([key, remindersKey, guideKey, newsKey, timetableKey]);
+      if (isExtension) await api.storage.local.remove([key, remindersKey, guideKey, newsKey, timetableKey, surveyKey]);
       else { localStorage.removeItem(key); localStorage.removeItem(remindersKey); localStorage.removeItem(guideKey); localStorage.removeItem(newsKey); localStorage.removeItem(timetableKey); }
     },
     async remembered() {

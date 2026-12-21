@@ -591,12 +591,14 @@
     // Each feature runs on its own: if one fails on an unexpected page, the others (and the page itself) carry on untouched.
     [markCurrent,
       () => document.querySelectorAll('#pageAlerts_up .alert').forEach(a => mark(a, 'role', 'alert')),
-      rail, mountResizer, dashboardAttendance, dashboardNext, attendancePage, statuses, timetable, todayLive, landing, emblem
+      rail, mountResizer, dashboardAttendance, dashboardNext, attendancePage, statuses, timetable, todayLive, landing, emblem,
+      () => globalThis.BahriaSurvey?.mount()
     ].forEach(step => { try { step(); } catch (e) { /* ignore */ } });
     void root;
   }
   function disable() {
     if (NC()) NC().unmount();
+    globalThis.BahriaSurvey?.unmount();
     opened.splice(0).forEach(({ group, toggle }) => { group.classList.remove('in'); group.removeAttribute('aria-expanded'); group.removeAttribute('data-bs-opened'); if (toggle) { toggle.classList.add('collapsed'); toggle.setAttribute('aria-expanded', 'false'); } });
     owned.forEach(node => node.remove()); owned.clear();
     attrs.forEach((names, node) => names.forEach(name => node.removeAttribute(name))); attrs.clear();

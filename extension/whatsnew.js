@@ -4,6 +4,11 @@
   // One small record is kept in this browser when an update arrives ({ from, to }); the popup shows the news once, and closing it removes the record.
   const KEY = 'bahriaStudioNews';
   const RELEASES = Object.freeze([
+    Object.freeze({ version: '1.5.0', date: '21 December 2026', items: Object.freeze([
+      'Quick fill on the course and teacher evaluation forms: the same rating for every question, a left or right diagonal, or random.',
+      'After you press Submit, your next form opens and is filled the same way, and the list shows how many are left. You can untick this.',
+      'Campuslit never presses Submit or writes in comment boxes. Attendance, gender and the other questions are remembered only if you tick Remember.'
+    ]) }),
     Object.freeze({ version: '1.4.3', date: '12 December 2026', items: Object.freeze([
       'When an assignment’s deadline time has passed but the Submit button is still there, its label now says “Time passed · Submit still open”.'
     ]) }),
