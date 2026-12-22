@@ -4,6 +4,9 @@
   // One small record is kept in this browser when an update arrives ({ from, to }); the popup shows the news once, and closing it removes the record.
   const KEY = 'bahriaStudioNews';
   const RELEASES = Object.freeze([
+    Object.freeze({ version: '1.5.1', date: '22 December 2026', items: Object.freeze([
+      'Quick fill now works on the Islamabad campus evaluation forms, which spell the answer “Dis Agree”.'
+    ]) }),
     Object.freeze({ version: '1.5.0', date: '21 December 2026', items: Object.freeze([
       'Quick fill on the course and teacher evaluation forms: the same rating for every question, a left or right diagonal, or random.',
       'After you press Submit, your next form opens and is filled the same way, and the list shows how many are left. You can untick this.',

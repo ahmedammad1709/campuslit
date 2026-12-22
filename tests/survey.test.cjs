@@ -18,6 +18,12 @@ test('evaluation forms: only the five-point agreement scale counts as a rating q
   assert.ok(!S.isScale(['>80%', '61-80%', '41-60%', '21-40%', '<21%']));
 });
 
+test('evaluation forms: the Islamabad spelling "Dis Agree" is the same scale', () => {
+  assert.ok(S.isScale(['Strongly Agree', 'Agree', 'Uncertain', 'Dis Agree', 'Strongly Disagree']));
+  assert.ok(S.isScale(['Strongly Agree', 'Agree', 'Uncertain', 'Dis-Agree', 'Strongly Dis Agree']));
+  assert.ok(!S.isScale(['Agree', 'Agree', 'Uncertain', 'Dis Agree', 'Strongly Disagree']));   // still all five, each once
+});
+
 test('evaluation forms: the diagonals run opposite ways and random stays on the scale', () => {
   const low = SCALE.map(s => s.toLowerCase());
   assert.deepEqual([0, 1, 2, 3, 4, 5].map(i => S.PATTERNS.left(i)), [...low, low[0]]);

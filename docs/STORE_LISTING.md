@@ -81,6 +81,8 @@ There are no other permissions, no host permissions beyond those two sites, no r
 
 ## Notes for the store reviewer
 
+Version 1.5.1 (one line, only if the store asks what changed): the evaluation helper now also accepts the spelling "Dis Agree" used on the Islamabad campus form. No other change, no new permissions.
+
 Short version for this update (under 500 characters, for the Chrome "test instructions" box):
 
 ```

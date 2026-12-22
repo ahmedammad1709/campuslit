@@ -14,8 +14,11 @@
   const RUN = 'bahriaStudioSurveyRun';   // this tab only: the last fill button pressed, and whether to carry on
   const clean = v => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
   const norm = v => clean(v).toLowerCase();
+  // Campuses spell the answers a little differently ("Dis Agree" on the Islamabad form): spaces and marks do not matter. Any other
+  // answer ("Male", "Full time") stays exactly as it was.
+  const canon = v => { const bare = norm(v).replace(/[^a-z]/g, ''); return SCALE.find(s => s.replace(/ /g, '') === bare) || norm(v); };
   const questionKey = text => norm(text).replace(/^\d+\s*[.)]\s*/, '').slice(0, TEXT);
-  const isScale = options => options.length === SCALE.length && SCALE.every(s => options.some(o => norm(o) === s));
+  const isScale = options => options.length === SCALE.length && SCALE.every(s => options.some(o => canon(o) === s));
   // Which answer the question at this place gets. Left diagonal runs from Strongly Agree down to Strongly Disagree and starts again;
   // right diagonal runs the other way.
   const PATTERNS = {
@@ -54,7 +57,7 @@
       // the answer's words: around the button, or beside it (label for=) until the portal's own script has wrapped it
       const radios = [...list.querySelectorAll('input[type="radio"]')].map(input => {
         const label = clean((input.closest('label') || input.labels?.[0])?.textContent || '');
-        return { input, text: norm(label), label };
+        return { input, text: canon(label), label };
       });
       const box = list.closest('.form-group');
       const key = questionKey(box?.querySelector('label.control-label')?.textContent || '');
