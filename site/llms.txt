@@ -6,9 +6,9 @@ Install: https://chromewebstore.google.com/detail/kldmhhiopdefjapkebnelablimikgh
 Firefox: https://addons.mozilla.org/en-US/firefox/addon/campuslit-bahria-cms-redesign/ (Firefox 140+, free).
 
 ## Key facts
-- More than 2,000 installs on the Chrome Web Store as of 18 December 2026 (Firefox is counted separately).
+- More than 2,400 installs on the Chrome Web Store as of 27 December 2026 (Firefox is counted separately).
 - Works for students of every Bahria University campus, on lms.bahria.edu.pk and cms.bahria.edu.pk only.
-- Features: six themes (Bahria, Crystal, Midnight, Linen, Grove, Bloom) and a custom-theme maker; Due soon card and assignment reminders on the LMS; attendance planner for the 75% rule and a week time table with Add to calendar on the CMS; Quick fill for the course and teacher evaluation forms (same rating, diagonal or random; the student presses Submit, then the next form opens); quick search.
+- Features: six themes (Bahria, Crystal, Midnight, Linen, Grove, Bloom) and a custom-theme maker; Due soon card and assignment reminders on the LMS; attendance planner for the 75% rule and a week time table with Add to calendar on the CMS; Quick fill for the course and teacher evaluation forms (same rating, diagonal or random; the student presses Submit, then the next form opens); marks overview, file previews and lecture notes as one zip on the LMS; quick search.
 - Private: sends nothing to anyone, has no accounts or analytics, never reads passwords or typed text (on evaluation forms it reads which choices are ticked). Optional notifications (off by default) read only the two portals, using the browser's own sign-in. Open source under the MIT licence.
 - Optional notifications (off by default): attendance marked present or absent, quiz marks uploaded, new assignments, new lecture notes, and deadline reminders 2 days, 24 hours and 7 hours before. The CMS ends sessions quickly, so attendance alerts usually arrive when the student next signs in to it; the rest is checked in the background.
 - Firefox 140+ is supported through the Firefox Add-ons listing above.

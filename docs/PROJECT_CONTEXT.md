@@ -17,10 +17,10 @@ A free Chrome and Firefox extension that restyles the Bahria University student 
 - Internal identifiers keep the old `bahria-studio` / `data-bahria-studio` names (storage key, root attribute) so existing saved settings survive the rename to Campuslit.
 
 ## Not done / next
-1. Verify on the live site with the extension installed (everything so far is verified in local harnesses). Firefox is untested at runtime.
+1. Verify on the live site with the extension installed (the automated checks run on local harnesses and sample pages; see `COVERAGE.md`). Firefox is covered by `scripts/firefox-check.mjs`, on sample pages.
 2. Remaining CMS pages: restyle checks for sortable grids, print/challan output, surveys, and the pages closed to the author (registration, seating plan, convocation, thesis).
 3. LMS pages not yet screenshotted with data: papers, miscellaneous, announcements, course outline/plan, lecture notes.
-4. Store release: permanent Firefox add-on ID, support URL, store screenshots, privacy page on a stable HTTPS URL, licence choice. See `RELEASE.md`.
+4. Store releases are live: Chrome Web Store and Firefox Add-ons, both on 1.5.1 as of 27 December 2026. Steps for the next one: `RELEASE.md`.
 5. Other roles (faculty, admin, alumni, candidate) and their logins.
 
 ## Working rules

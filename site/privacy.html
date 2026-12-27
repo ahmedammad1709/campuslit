@@ -161,7 +161,7 @@
         <ul class="list">
           <li>Its pages follow a strict content security policy that blocks every outgoing connection except to the two portals, and any code that is not packaged inside the extension.</li>
           <li>Text it reads from the portals is shown as plain text, never as code, so a hostile page cannot use Campuslit to inject anything.</li>
-          <li>Every release is checked automatically before it is published: it must request no permission beyond storage, notifications and alarms, reach only the two portals, allow network calls in one file only (the background checker) and only to those portals, contain no dynamic-code calls, and contain no personal-data patterns.</li>
+          <li>Every release is checked automatically before it is published: it must request no permission beyond storage, notifications and alarms, reach only the two portals, allow network calls only in the few files that need them (the background checker, file previews, lecture-note downloads and Marks overview) and only to those portals, contain no dynamic-code calls, and contain no personal-data patterns.</li>
           <li>The source code is public, so security researchers and students can read and test it.</li>
         </ul>
         <p>No software is perfect. If you find a weakness, please <a href="https://github.com/ahmedammad1709/campuslit/issues">open an issue</a> describing the problem without posting private details, and it will be fixed promptly.</p>
