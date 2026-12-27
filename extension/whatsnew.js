@@ -4,6 +4,11 @@
   // One small record is kept in this browser when an update arrives ({ from, to }); the popup shows the news once, and closing it removes the record.
   const KEY = 'bahriaStudioNews';
   const RELEASES = Object.freeze([
+    Object.freeze({ version: '1.6.0', date: '27 December 2026', items: Object.freeze([
+      'Exam mode: during exams, both dashboards show your next paper with its time, room, row and column. Just sign in to the CMS; there is nothing to set up.',
+      'Next class pauses on exam days and comes back by itself the day after your last paper.',
+      'The seating plan highlights your next paper, warns about surveys you have not completed, and can add your papers to your calendar with reminders.'
+    ]) }),
     Object.freeze({ version: '1.5.1', date: '22 December 2026', items: Object.freeze([
       'Quick fill now works on the Islamabad campus evaluation forms, which spell the answer “Dis Agree”.'
     ]) }),

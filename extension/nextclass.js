@@ -130,6 +130,9 @@
   }
 
   // ---- the note on this device ------------------------------------------------------------------------------------------------------------
+  // Exam days pause the card, whatever it would have said (see exams.js). Asked every time, so it returns by itself after the last paper.
+  const EX = () => root.BahriaExams || null;
+  const paused = now => { const x = EX(); if (!x) return false; if (!x.isLoaded()) return true; const n = next(state.record, now); return x.pauses(n ? n.startMs : undefined); };
   const area = () => { const api = root.browser || root.chrome; return api && api.storage && api.storage.local ? api.storage.local : null; };
   const io = {
     available: () => !!area(),
@@ -143,7 +146,7 @@
   // ---- the card on a page -----------------------------------------------------------------------------------------------------------------
   // One card per page. mount() is safe to call again and again (the portals redraw their pages): it keeps a single card, refreshes it every 30 seconds,
   // follows the note when another tab changes it, and, when the setting is off, takes the card away and forgets the note (once).
-  const state = { doc: null, node: null, timer: 0, record: null, loaded: false, subscribed: false, forgot: false, suggest: null, version: 0, sig: '' };
+  const state = { doc: null, node: null, timer: 0, record: null, loaded: false, subscribed: false, forgot: false, suggest: null, version: 0, sig: '', watching: false };
   // The portals change their pages all the time and mount() runs after each change. Redrawing the card every time would swap its buttons for new ones between a
   // press and a release, and the click would never happen. So it is drawn again only when what it shows may have changed: a new note, or the next 15 seconds.
   function paint(force) {
@@ -151,6 +154,7 @@
     const sig = state.version + ':' + Math.floor(Date.now() / 15000) + ':' + (state.suggest ? 1 : 0);
     if (!force && sig === state.sig && state.node.childNodes.length) return;
     state.sig = sig;
+    if (paused(clockNow())) { state.node.replaceChildren(); state.node.hidden = true; return; }
     const suggest = state.suggest ? { href: state.suggest.href, onHide: () => { io.update(r => ({ ...r, hint: true })).catch(() => {}); } } : null;
     fill(state.doc, state.node, state.record, clockNow(), suggest);
   }
@@ -170,6 +174,7 @@
       if (!opts.place(node)) return;
       state.node = node;
     }
+    if (!state.watching && EX()) { state.watching = true; EX().watch(() => { state.version++; paint(); }); }
     if (!state.timer) state.timer = setInterval(() => { if (!doc.hidden) paint(); }, 15000);
     if (!state.loaded) { state.loaded = true; io.read().then(r => { state.record = r; state.version++; paint(); }).catch(() => { state.loaded = false; }); }
     if (!state.subscribed) { state.subscribed = true; io.subscribe(r => { state.record = r; state.version++; paint(); }); }

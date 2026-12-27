@@ -10,8 +10,9 @@ const PERMISSIONS = ['alarms', 'notifications', 'storage'];                 // n
 const HOSTS = ['https://cms.bahria.edu.pk/*', 'https://lms.bahria.edu.pk/*'];    // the only places the background worker may read
 const CONNECT = ['https://cms.bahria.edu.pk', 'https://lms.bahria.edu.pk'];
 // The page scripts that may fetch, each only through its own address check and only with the student's own sign-in (credentials: 'same-origin'):
-//   previewer.js and bulkdl.js: the LMS's own Download.php, through BahriaPreview.fileUrl(); marks.js: the LMS's Assignments and Quizzes pages, through its own pageUrl().
-const FETCHERS = new Map([['previewer.js', { check: /const safe = P\.fileUrl\(/, words: 'the BahriaPreview.fileUrl()' }], ['bulkdl.js', { check: /const safe = P\.fileUrl\(/, words: 'the BahriaPreview.fileUrl()' }], ['marks.js', { check: /const safe = pageUrl\(/, words: 'the pageUrl()' }]]);
+//   previewer.js and bulkdl.js: the LMS's own Download.php, through BahriaPreview.fileUrl(); marks.js: the LMS's Assignments and Quizzes pages, through its own pageUrl();
+//   exams.js: the CMS's exam seating plan and nothing else, through its own seatsUrl().
+const FETCHERS = new Map([['previewer.js', { check: /const safe = P\.fileUrl\(/, words: 'the BahriaPreview.fileUrl()' }], ['bulkdl.js', { check: /const safe = P\.fileUrl\(/, words: 'the BahriaPreview.fileUrl()' }], ['marks.js', { check: /const safe = pageUrl\(/, words: 'the pageUrl()' }], ['exams.js', { check: /const safe = seatsUrl\(\)/, words: 'the seatsUrl()' }]]);
 const WORKER = 'background.js';                                              // the one script that may make requests (and only to those two sites)
 
 // Things the extension must never do. Only the background worker may make requests (to the two portals) and load its helper scripts; every other script is checked against all of these.

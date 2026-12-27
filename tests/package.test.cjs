@@ -118,6 +118,8 @@ test('audit: anything that could send data or run remote or generated code is ca
   assert.deepEqual(await run(build('chrome', c => c.files.set('marks.js', B(pages)))), [], 'the marks overview may fetch a checked LMS page');
   assert.ok(mentions(await run(build('chrome', c => c.files.set('marks.js', B(good)))), 'address check'), 'its check is its own: the file check does not count for it');
   assert.ok(mentions(await run(build('chrome', c => c.files.set('marks.js', B("const safe = pageUrl(u); fetch(url, { credentials: 'include' });")))), 'fetch'), 'nor other credentials');
+  assert.deepEqual(await run(build('chrome', c => c.files.set('exams.js', B("const safe = seatsUrl(); fetch(safe, { credentials: 'same-origin' });")))), [], 'exam mode may fetch the one page it checks');
+  assert.ok(mentions(await run(build('chrome', c => c.files.set('exams.js', B(pages)))), 'address check'), 'and only through its own check');
   assert.ok(mentions(await run(build('chrome', c => c.files.set('nextclass.js', B(pages)))), 'fetch()'), 'no other script may fetch');
   assert.deepEqual(await run(build('chrome', c => c.files.set('popup.js', B("const s = prefetch(); el.retrieval = 1; evaluate(2); obj.fetch(1);")))), [], 'similar-looking names are not flagged');
 });

@@ -1,6 +1,6 @@
 {
   "name": "campuslit",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "private": true,
   "license": "MIT",
   "description": "Campuslit: a cleaner look for the Bahria University student CMS and LMS (browser extension)",
@@ -16,6 +16,7 @@
     "test:firefox": "node scripts/firefox-check.mjs",
     "test:site": "node scripts/site-check.mjs",
     "site": "node scripts/site-tools.mjs serve",
-    "test:features": "node scripts/features-check.mjs"
+    "test:features": "node scripts/features-check.mjs",
+    "test:exams": "node scripts/exams-check.mjs"
   }
 }

@@ -671,7 +671,7 @@ try {
   await options.evaluate("document.getElementById('nav-guide').click(); 0");
   await options.waitFor("!document.getElementById('section-guide').hidden", 'Guide section');
   assert.equal(await options.evaluate("document.getElementById('section-title').textContent"), 'Guide');
-  assert.equal(await options.evaluate("document.querySelectorAll('.guide-item').length"), 11, 'every feature is described in the Guide (six earlier ones, five added in 1.3.0)');
+  assert.equal(await options.evaluate("document.querySelectorAll('.guide-item').length"), 12, 'every feature is described in the Guide (six earlier ones, five added in 1.3.0, exam mode)');
   assert.equal(await options.evaluate("getComputedStyle(document.querySelector('.preview')).display"), 'none', 'the live preview steps aside for the guide');
   assert.equal(await options.evaluate("document.getElementById('guide-progress').textContent"), 'No hints dismissed yet.');
   await setGuide({v: 1, welcome: true, seen: ['search', 'timetable']});

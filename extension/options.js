@@ -109,7 +109,7 @@ function syncNotify() {
 }
 function syncControls() {
   syncNotify();
-  for (const key of ['enabled', 'cms', 'lms', 'cleanBackground', 'motion', 'reminders', 'nextClass', 'quickSearch', 'tips', 'openingAnimation']) $(key).checked = settings[key];
+  for (const key of ['enabled', 'cms', 'lms', 'cleanBackground', 'motion', 'reminders', 'nextClass', 'exams', 'quickSearch', 'tips', 'openingAnimation']) $(key).checked = settings[key];
   $('font').value = settings.font; $('fontSize').value = settings.fontSize; $('radius').value = settings.radius; $('semesterWeeks').value = settings.semesterWeeks;
   setPct($('fontSize')); setPct($('radius')); setPct($('semesterWeeks')); $('weeks-output').textContent = settings.semesterWeeks + ' weeks';
   $('size-output').textContent = settings.fontSize + ' px'; $('radius-output').textContent = settings.radius + ' px';
@@ -205,7 +205,7 @@ for (const key of ['fontSize', 'radius', 'semesterWeeks']) $(key).addEventListen
 document.querySelectorAll('#density-seg button').forEach(b => b.addEventListener('click', () => { settings.density = b.dataset.density; syncControls(); preview(); updateDirty(); }));
 $('system').addEventListener('change', e => { settings.mode = e.target.checked ? 'system' : 'preset'; renderAll(); updateDirty(); });
 system.addEventListener('change', () => { syncControls(); preview(); renderThemes(); });
-for (const key of ['cleanBackground', 'motion', 'reminders', 'nextClass', 'quickSearch', 'tips', 'openingAnimation']) $(key).addEventListener('change', e => { settings[key] = e.target.checked; preview(); updateDirty(); });
+for (const key of ['cleanBackground', 'motion', 'reminders', 'nextClass', 'exams', 'quickSearch', 'tips', 'openingAnimation']) $(key).addEventListener('change', e => { settings[key] = e.target.checked; preview(); updateDirty(); });
 for (const key of NOTIFY_SWITCHES) $('n-' + key).addEventListener('change', e => { settings.notify = { ...settings.notify, [key]: e.target.checked }; syncNotify(); updateDirty(); });
 document.querySelectorAll('#n-interval button').forEach(b => b.addEventListener('click', () => { settings.notify = { ...settings.notify, interval: +b.dataset.interval }; syncNotify(); updateDirty(); }));
 for (const key of ['enabled', 'cms', 'lms']) $(key).addEventListener('change', e => { Object.assign(settings, B.power(settings, key, e.target.checked)); syncControls(); preview(); updateDirty(); });
@@ -217,7 +217,9 @@ $('save').addEventListener('click', async () => {
   const snapshot = B.normalize(settings);
   try {
     await StudioStorage.write(snapshot); baseline = JSON.stringify(snapshot);
-    if (snapshot.nextClass === false) { try { await StudioStorage.forgetTimetable(); showTimetable(); } catch { /* the dashboards forget it on their next visit */ } } $('save-label').textContent = 'Saved';
+    if (snapshot.nextClass === false) { try { await StudioStorage.forgetTimetable(); showTimetable(); } catch { /* the dashboards forget it on their next visit */ } }
+    if (snapshot.exams === false) { try { await StudioStorage.forgetExams(true); showExams(); } catch { /* the dashboards forget it on their next visit */ } }
+    $('save-label').textContent = 'Saved';
     status(JSON.stringify(settings) === baseline ? (StudioStorage.isExtension ? 'Saved. Your open portals update automatically.' : 'Saved to this browser preview.') : 'Saved. You have additional unsaved changes.');
     $('dirty').hidden = !isDirty();
   } catch { $('save-label').textContent = 'Try again'; status('Could not save. Your preview is intact; please try again.'); }
@@ -263,6 +265,18 @@ $('forget-timetable').addEventListener('click', async () => {
   catch { status('Could not forget it. Please try again.'); }
 });
 showTimetable();
+async function showExams() {
+  try {
+    const t = await StudioStorage.exams(), n = t.papers.length;
+    $('remembered-exams').textContent = n ? 'Remembering ' + n + (n === 1 ? ' paper' : ' papers') + (t.type ? ' (' + t.type + ')' : '') + '.' : 'Nothing remembered right now.';
+    $('forget-exams').disabled = !n;
+  } catch { $('remembered-exams').textContent = ''; }
+}
+$('forget-exams').addEventListener('click', async () => {
+  try { await StudioStorage.forgetExams(); await showExams(); status('Forgot the saved exams.'); }
+  catch { status('Could not forget them. Please try again.'); }
+});
+showExams();
 // ---------- updates ----------
 // The list is bundled in the extension (whatsnew.js). "Check for updates" asks the browser's own updater (Chrome); nothing is sent to anyone else.
 (function updates() {
@@ -321,7 +335,7 @@ $('retake-tour').addEventListener('click', async () => {
   }
   status('The tour starts the next time you open Campuslit from the toolbar.');
 });
-if (StudioStorage.isExtension) chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.bahriaStudioReminders) showRemembered(); if (area === 'local' && changes.bahriaStudioTimetable) showTimetable(); });
+if (StudioStorage.isExtension) chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.bahriaStudioReminders) showRemembered(); if (area === 'local' && changes.bahriaStudioTimetable) showTimetable(); if (area === 'local' && changes.bahriaStudioExams) showExams(); });
 $('reset').addEventListener('click', () => $('reset-dialog').showModal());
 $('cancel-reset').addEventListener('click', () => $('reset-dialog').close());
 $('confirm-reset').addEventListener('click', async () => {

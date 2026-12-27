@@ -193,7 +193,7 @@ test('the privacy policy matches what the extension really stores and requests',
   assert.deepEqual(manifest.permissions, ['storage', 'alarms', 'notifications']);
   for (const word of ['Notifications', 'alarms', 'off by default', 'Forget what it remembers', 'never signs in for you']) assert.ok(policy.includes(word), 'policy says: ' + word);
   for (const match of manifest.content_scripts[0].matches) { const host = match.replace('*://', '').replace('/*', ''); assert.ok(policy.includes(host), 'policy names ' + host); }
-  for (const phrase of ['Security', 'Children', 'Kept for', '150 days', 'Your choices and rights', 'public history on GitHub', 'content security policy', 'No accounts, no analytics, no tracking', 'never reads your password', 'reminder note', 'Tip flags', 'Reset all settings', 'Forget remembered assignments', 'not made, endorsed or supported', 'Effective 7 November 2026', 'Vercel', 'does not use browser cloud sync'])
+  for (const phrase of ['Security', 'Children', 'Kept for', '150 days', 'Your choices and rights', 'public history on GitHub', 'content security policy', 'No accounts, no analytics, no tracking', 'never reads your password', 'reminder note', 'Tip flags', 'Reset all settings', 'Forget remembered assignments', 'not made, endorsed or supported', 'Effective 27 December 2026', 'Exam note', 'Vercel', 'does not use browser cloud sync'])
     assert.ok(policy.toLowerCase().includes(phrase.toLowerCase()), 'policy says: ' + phrase);
   assert.match(manifest.content_security_policy.extension_pages, /connect-src https:\/\/lms\.bahria\.edu\.pk https:\/\/cms\.bahria\.edu\.pk;/, 'the policy says requests go only to the two portals, and the extension enforces it');
   // every key the extension saves has to be disclosed

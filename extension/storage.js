@@ -5,6 +5,8 @@
   const guideKey = BahriaGuide.KEY;   // which tips have been shown (a few yes/no facts)
   const newsKey = BahriaWhatsNew.KEY;   // the one-time "what's new" after an update
   const timetableKey = 'bahriaStudioTimetable';   // the classes behind the dashboards' next-class card (day, time, title, room)
+  const examsKey = 'bahriaStudioExams';   // the papers behind the exam card (course, date, time, room, seat)
+  const examLookKey = 'bahriaStudioExamLook';   // when the seating plan was last looked at
   const remindersKey = 'bahriaStudioReminders';   // the short note behind the assignment reminder (course, title, deadline)
   const surveyKey = 'bahriaStudioSurvey';   // what the student asked to have remembered on evaluation forms
   const isExtension = Boolean(api?.runtime?.id);
@@ -21,8 +23,8 @@
       return settings;
     },
     async clear() {
-      if (isExtension) await api.storage.local.remove([key, remindersKey, guideKey, newsKey, timetableKey, surveyKey]);
-      else { localStorage.removeItem(key); localStorage.removeItem(remindersKey); localStorage.removeItem(guideKey); localStorage.removeItem(newsKey); localStorage.removeItem(timetableKey); }
+      if (isExtension) await api.storage.local.remove([key, remindersKey, guideKey, newsKey, timetableKey, examsKey, examLookKey, surveyKey]);
+      else { localStorage.removeItem(key); localStorage.removeItem(remindersKey); localStorage.removeItem(guideKey); localStorage.removeItem(newsKey); localStorage.removeItem(timetableKey); localStorage.removeItem(examsKey); localStorage.removeItem(examLookKey); }
     },
     async remembered() {
       const raw = isExtension ? (await api.storage.local.get(remindersKey))[remindersKey] : JSON.parse(localStorage.getItem(remindersKey) || 'null');
@@ -35,6 +37,14 @@
     async forgetTimetable() {
       if (isExtension) await api.storage.local.remove(timetableKey);
       else localStorage.removeItem(timetableKey);
+    },
+    async exams() {
+      const raw = isExtension ? (await api.storage.local.get(examsKey))[examsKey] : JSON.parse(localStorage.getItem(examsKey) || 'null');
+      return globalThis.BahriaExams ? BahriaExams.sanitize(raw) : { papers: [] };
+    },
+    async forgetExams(all) {      // all: exam mode was switched off, so switching it on later looks again at once
+      if (isExtension) await api.storage.local.remove(all ? [examsKey, examLookKey] : examsKey);
+      else localStorage.removeItem(examsKey);
     },
     async forgetReminders() {
       if (isExtension) await api.storage.local.remove(remindersKey);

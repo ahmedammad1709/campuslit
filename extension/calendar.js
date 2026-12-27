@@ -138,5 +138,41 @@
     return { ok: true, text: [...head, ...body, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n', count };
   }
 
-  root.BahriaCalendar = { build, buildDeadlines, deadlineFileName, mondayOf, fileName, fold, esc, dateStart, MIN_WEEKS, MAX_WEEKS, ALARMS };
+  // ---- exam seating plan -> calendar file -----------------------------------------------------------------------------------------------
+  // papers: [{ title, date 'YYYY-MM-DD', start (minutes) or null, session, room, row, column }]; ones already over, or without a time, are left out
+  // opts:   { semester, type, length (minutes), now (ms) }
+  // Two reminders each: 8 pm the evening before, and two hours before. The UID leaves out date, time and room, so a changed plan updates the event.
+  const MAX_PAPERS = 40;
+  function examFileName(semester, type) {
+    const part = clean([semester, type].filter(Boolean).join('-')).replace(/[^A-Za-z0-9-]+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    return 'campuslit-exams' + (part ? '-' + part : '') + '.ics';
+  }
+  function buildExams(papers, opts) {
+    const o = opts && typeof opts === 'object' ? opts : {}, now = Number.isFinite(o.now) ? o.now : Date.now();
+    const length = Number.isFinite(o.length) && o.length >= 15 && o.length <= 480 ? Math.round(o.length) : 150;
+    const seen = new Map(), body = []; let count = 0;
+    (Array.isArray(papers) ? papers : []).slice(0, MAX_PAPERS * 2).forEach(p => {
+      if (!p || typeof p !== 'object' || count >= MAX_PAPERS) return;
+      const title = clean(p.title), day = dateStart(p.date), start = p.start;
+      if (!title || Number.isNaN(day)) return;
+      const base = hash([title, clean(o.semester), clean(o.type)].join('|')), n = (seen.get(base) || 0) + 1; seen.set(base, n);
+      if (!Number.isInteger(start) || start < 0 || start >= 1440) return;
+      const begin = day + start * MINUTE, finish = begin + length * MINUTE;
+      if (finish <= now) return;
+      const part = v => (/^(?:n\/?a|tba|tbd|nil|none|-+)$/i.test(clean(v)) ? '' : clean(v)), room = part(p.room).replace(/\s*-\s*/g, '-');
+      const seat = [part(p.row) && 'Row ' + part(p.row), part(p.column) && 'Column ' + part(p.column)].filter(Boolean).join(', ');
+      const lines = ['BEGIN:VEVENT', 'UID:' + base + (n > 1 ? '-' + n : '') + '-' + hash(title) + '@campuslit-exam', 'DTSTAMP:' + utc(now),
+        'DTSTART;TZID=Asia/Karachi:' + local(begin), 'DTEND;TZID=Asia/Karachi:' + local(finish), 'SUMMARY:' + esc('Exam: ' + title)];
+      if (room || seat) lines.push('LOCATION:' + esc([room, seat].filter(Boolean).join(', ')));
+      lines.push('DESCRIPTION:' + [seat, part(p.session), 'Added by Campuslit. The end time is an estimate. Check the room on the portal before you go.'].filter(Boolean).map(esc).join('\\n'));
+      for (const m of [start + 4 * 60, 120]) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Exam: ' + title), 'TRIGGER:-PT' + m + 'M', 'END:VALARM');
+      lines.push('END:VEVENT'); body.push(...lines); count++;
+    });
+    if (!body.length) return { ok: false, error: 'There are no upcoming papers with a date and time.' };
+    const head = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Campuslit//Exams//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + esc(['Exams', clean(o.semester)].filter(Boolean).join(' ')), 'X-WR-TIMEZONE:Asia/Karachi',
+      'BEGIN:VTIMEZONE', 'TZID:Asia/Karachi', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0500', 'TZOFFSETTO:+0500', 'TZNAME:PKT', 'END:STANDARD', 'END:VTIMEZONE'];
+    return { ok: true, text: [...head, ...body, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n', count };
+  }
+
+  root.BahriaCalendar = { build, buildDeadlines, buildExams, examFileName, deadlineFileName, mondayOf, fileName, fold, esc, dateStart, MIN_WEEKS, MAX_WEEKS, ALARMS };
 })(globalThis);

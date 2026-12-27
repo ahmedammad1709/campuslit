@@ -241,10 +241,16 @@
     return { button, note };
   }
   // "Next class" under the greeting on the dashboard, from the time table opened on the CMS (see nextclass.js).
-  let nextOn = true;
+  let nextOn = true, examsOn = true;
+  // "Exam mode": the next paper under the greeting, above the next class (see exams.js).
+  function examCard() {
+    const lib = globalThis.BahriaExams; if (!lib) return;
+    lib.power(examsOn);
+    lib.mount(document, { link: lib.PAGE, place(node) { const hero = document.querySelector('.content-wrapper > section.content .bs-hero'); if (!hero) return false; hero.after(node); return true; } });
+  }
   function nextCard() {
     const lib = globalThis.BahriaNextClass; if (!lib) return;
-    lib.mount(document, { on: nextOn, suggest: null, place(node) { const hero = document.querySelector('.content-wrapper > section.content .bs-hero'); if (!hero) return false; hero.after(node); return true; } });
+    lib.mount(document, { on: nextOn, suggest: null, place(node) { const hero = document.querySelector('.content-wrapper > section.content .bs-hero'); if (!hero) return false; const exam = document.querySelector('.bs-exam'); (exam && exam.isConnected ? exam : hero).after(node); return true; } });
   }
   function assignmentsPage() {
     const D = DL();
@@ -443,7 +449,7 @@
     const root = document.documentElement;
     if (!document.body) return;
     if (settings && typeof settings.reminders === 'boolean') rem.on = settings.reminders;
-    nextOn = !(settings && settings.nextClass === false);
+    nextOn = !(settings && settings.nextClass === false); examsOn = !(settings && settings.exams === false);
     if (env && env.preview) { rem.preview = true; rem.sample = env.sample; }
     const route = (location.pathname.split('/').pop() || 'index').replace(/\.(php|html)$/i, '').toLowerCase();
     if (root.dataset.bsRoute !== route) root.dataset.bsRoute = route;
@@ -468,12 +474,12 @@
     });
     if (!listening) { listening = true; document.addEventListener('click', onClick); document.addEventListener('keydown', onKey); addEventListener('scroll', hidePop, true); }
     mountResizer(); try { railTip(); } catch (e) { /* no labels, nothing else affected */ }
-    if (route === 'dashboard') { dashboard(); try { nextCard(); } catch (e) { /* no next-class card */ } }
+    if (route === 'dashboard') { dashboard(); try { examCard(); } catch (e) { /* no exam card */ } try { nextCard(); } catch (e) { /* no next-class card */ } }
     if (route === 'assignments') { try { assignmentsPage(); } catch (e) { /* the original table stays as it was */ } }
     try { remMount(); } catch (e) { /* no reminder, nothing else affected */ }
   }
   function disable() {
-    hidePop(); closeBox(); dueClear(); remDisable(); if (globalThis.BahriaNextClass) globalThis.BahriaNextClass.unmount();
+    hidePop(); closeBox(); dueClear(); remDisable(); if (globalThis.BahriaNextClass) globalThis.BahriaNextClass.unmount(); if (globalThis.BahriaExams) globalThis.BahriaExams.unmount();
     if (listening) { listening = false; document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); removeEventListener('scroll', hidePop, true); }
     owned.forEach(node => node.remove()); owned.clear();
     titles.forEach((text, node) => node.setAttribute('title', text)); titles.clear();

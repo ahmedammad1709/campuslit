@@ -223,6 +223,15 @@
     & .bs-next-hide { padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--bs-muted); font: inherit; font-size: calc(var(--bs-size) * 0.9333); font-weight: 600; cursor: pointer; }
     & .bs-next-hide:hover, & .bs-next-hide:focus-visible { color: var(--bs-ink); background: var(--bs-soft); }
     @media (max-width: 720px) { & .bs-next { flex-wrap: wrap; } & .bs-next-then, & .bs-next-actions { flex: 1 1 100%; max-width: none; padding: 10px 0 0; border: 0; border-top: 1px solid var(--bs-line); text-align: left; } }
+    /* exam mode: the next paper (exams.js). Built on the next class card above. */
+    & .bs-exam { --tone: var(--bs-gold); }
+    & .bs-exam[data-state="later"] { --tone: var(--bs-accent); } & .bs-exam[data-state="done"] { --tone: var(--bs-ok); }
+    & .bs-exam-tag { font-size: calc(var(--bs-size) * 0.8); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--bs-muted); }
+    & .bs-exam-seat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 3px 0 1px; color: var(--bs-ink); }
+    & .bs-exam-seat strong { font-size: calc(var(--bs-size) * 1.2); font-weight: 800; font-variant-numeric: tabular-nums; }
+    & .bs-exam-seat span { font-size: calc(var(--bs-size) * 0.9333); font-weight: 600; }
+    & .bs-next-then .bs-exam-left { margin-top: 3px; font-weight: 700; color: var(--bs-ink); }
+    & .bs-exam-link { font-size: calc(var(--bs-size) * 0.8667); font-weight: 700; color: var(--bs-link) !important; }
     & .bs-due { --tone: var(--bs-muted); margin-bottom: 22px; padding: 18px 22px 16px; background: var(--bs-surface); border: 1px solid var(--bs-line); border-left: 4px solid var(--tone); border-radius: calc(var(--bs-r) + 4px); box-shadow: var(--bs-card-shadow); }
     & .bs-due[data-level="bad"] { --tone: var(--bs-bad); } & .bs-due[data-level="warn"] { --tone: var(--bs-warn); } & .bs-due[data-level="info"] { --tone: var(--bs-info); }
     & .bs-due-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; cursor: pointer; transition: margin-bottom .24s var(--bs-ease); }

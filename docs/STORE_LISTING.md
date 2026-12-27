@@ -41,7 +41,7 @@ WHAT YOU GET
 • A calmer sign-in page and portal chooser.
 
 PRIVATE BY DESIGN
-• There is no server, no account, no analytics and no remote code. Campuslit sends nothing to us or to anyone else. With notifications off (the default) it makes no requests at all; if you turn them on, it opens pages on lms.bahria.edu.pk and cms.bahria.edu.pk with your own sign-in, and nowhere else.
+• There is no server, no account, no analytics and no remote code. Campuslit sends nothing to us or to anyone else. For Exam mode it reads your own Exam Seating Plan from the CMS every few hours while you are on a portal page (you can switch this off); if you turn notifications on, it also opens pages on lms.bahria.edu.pk and cms.bahria.edu.pk with your own sign-in, and nowhere else.
 • It never reads your password or anything you type into the portal. On evaluation forms it reads which choices are ticked, and remembers your answers to the non-rating questions only if you ask.
 • To draw the extra screens it reads text the page already shows (course names, attendance hours, deadlines), in your browser's memory only.
 • What it stores, on your device only: your appearance choices, and (only if you leave assignment reminders on) a short note of your open assignments (course, title, deadline), a few yes/no flags for the tips you have seen, and (only if you tick Remember on an evaluation form) your answers to its non-rating questions. Settings has buttons to forget the note and to show the tips again, and turning reminders off deletes the note.
@@ -62,7 +62,7 @@ Restyle the Bahria University student CMS and LMS in the browser, with a few hel
 
 | Permission | Why it is needed |
 | --- | --- |
-| `storage` | Remembers the chosen theme and layout options, the semester length for the attendance planner, the time-table view, the optional assignment-reminder note and, only if the student asks, their answers to the non-rating questions of evaluation forms. Everything stays in the browser's extension storage on this device. |
+| `storage` | Remembers the chosen theme and layout options, the semester length for the attendance planner, the time-table view, the optional assignment-reminder note, a short note of the next exam papers (deleted after the last one) and, only if the student asks, their answers to the non-rating questions of evaluation forms. Everything stays in the browser's extension storage on this device. |
 | `notifications` | Shows the optional alerts the user chooses in settings (new assignments, marks, attendance, lecture notes, deadlines). Nothing is shown unless the user turns notifications on. |
 | `alarms` | Wakes the background worker every 15 minutes to work out deadline reminders and, at the interval the user chose (1 to 8 hours), look at the portals. |
 | Access to `lms.bahria.edu.pk` and `cms.bahria.edu.pk` (host permissions) | The background worker reads the same pages the student would open (assignments, quizzes, lecture notes, the CMS dashboard) with the browser's own signed-in session, to notice changes. It never signs in, never handles a password and contacts no other site. |
@@ -73,7 +73,7 @@ There are no other permissions, no host permissions beyond those two sites, no r
 
 ## Data-use answers
 
-- Does the extension collect or transmit user data? **No.** Nothing is sent to the developer or any third party. The only network access is to `lms.bahria.edu.pk` and `cms.bahria.edu.pk` with the user's own session: the optional notifications worker (`background.js`), and file previews, lecture-note downloads and Marks overview when the student presses their buttons (`previewer.js`, `bulkdl.js`, `marks.js`) (`connect-src` is limited to those two hosts; no remote scripts or fonts).
+- Does the extension collect or transmit user data? **No.** Nothing is sent to the developer or any third party. The only network access is to `lms.bahria.edu.pk` and `cms.bahria.edu.pk` with the user's own session: the exam seating plan for Exam mode (`exams.js` on the CMS, `background.js` for the LMS; on by default, can be switched off), the optional notifications worker (`background.js`), and file previews, lecture-note downloads and Marks overview when the student presses their buttons (`previewer.js`, `bulkdl.js`, `marks.js`) (`connect-src` is limited to those two hosts; no remote scripts or fonts).
 - Data types to tick (Chrome "Privacy practices"): **Website content** and **Personally identifiable information**. Chrome's user-data FAQ counts any handling of user data, including data that is only processed or stored on the device and never sent anywhere, so the form must say what the extension touches: it reads text the portal already shows (course names, attendance hours, assignment titles and deadlines, the class schedule, menu links: *website content*, with a short note of open assignments kept locally) and the student's first name for the greeting (*personally identifiable information*, held in memory only). Also tick **Health information**: if the student ticks Remember on an evaluation form, the answer to its disability question is kept on the device. Leave authentication, financial, location, web history, personal communications and user activity **unticked**: it never reads passwords or typed text (from forms, only which choices are ticked on evaluation forms), and it logs no keystrokes or clicks. The privacy policy (sections 2 and 3) describes exactly this.
 - Certify: not sold to third parties, not used for purposes unrelated to the single purpose, not used for creditworthiness or lending.
 - Firefox: `data_collection_permissions` is `required: ["none"]` (already in the Firefox build).
@@ -81,9 +81,15 @@ There are no other permissions, no host permissions beyond those two sites, no r
 
 ## Notes for the store reviewer
 
+Version 1.6.0 (under 500 characters, for the Chrome "test instructions" box):
+
+```
+Version 1.6.0 adds Exam mode (exams.js). While a signed-in portal page is open, it reads the student's own Exam Seating Plan page on cms.bahria.edu.pk every few hours, keeps the papers (course, date, time, room, seat) on the device and shows the next one on the dashboards. Deleted after the last paper; can be switched off in Settings. No new permissions; nothing is sent to anyone else. Plain, unminified code.
+```
+
 Version 1.5.1 (one line, only if the store asks what changed): the evaluation helper now also accepts the spelling "Dis Agree" used on the Islamabad campus form. No other change, no new permissions.
 
-Short version for this update (under 500 characters, for the Chrome "test instructions" box):
+Short version for 1.5.0 (under 500 characters, for the Chrome "test instructions" box):
 
 ```
 Version 1.5.0 adds a helper for the course and teacher evaluation forms on cms.bahria.edu.pk (survey.js). Nothing is filled until the student presses a button. It never presses Submit. After the portal confirms a submission it opens the next form and repeats the chosen fill (can be unticked). Answers to non-rating questions are stored on the device only if the student ticks Remember. No new permissions and no network requests. Plain, unminified JavaScript.
@@ -97,7 +103,7 @@ You can still see everything it does without one:
 1. Install it and click the toolbar button, then "Open settings".
 2. The Themes page shows a live preview built from invented sample pages (sample page files are inside the package under preview/). Switch the Campus portal (CMS) / Learning portal (LMS) tabs, try the sidebar links, change themes, and for quick search click inside the preview and press Ctrl+K (or use the magnifier in the preview's header).
 3. The code is plain, unminified JavaScript (nothing is built, bundled or obfuscated; the build only copies the folder and adds the Firefox add-on ID). Source: https://github.com/ahmedammad1709/campuslit
-4. Network code exists in four files only. background.js is for the optional notifications (off by default): it requests pages from lms.bahria.edu.pk and cms.bahria.edu.pk with the browser's own session. previewer.js, bulkdl.js and marks.js request files or marks pages from lms.bahria.edu.pk only when the student presses Preview, Download all or Marks overview. No other site is ever contacted. The manifest's connect-src is limited to those two hosts, and a release check (npm run package) fails if any other script uses fetch, XMLHttpRequest, WebSocket or eval, if background.js names any other web address, or if a permission beyond storage, alarms and notifications is requested. To see the notifications without a student login, open Settings, Notifications, and press "Send a test notification".
+4. Network code exists in five files only. exams.js reads one page, the student's own exam seating plan on cms.bahria.edu.pk (on an LMS page background.js reads it instead). background.js is otherwise for the optional notifications (off by default): it requests pages from lms.bahria.edu.pk and cms.bahria.edu.pk with the browser's own session. previewer.js, bulkdl.js and marks.js request files or marks pages from lms.bahria.edu.pk only when the student presses Preview, Download all or Marks overview. No other site is ever contacted. The manifest's connect-src is limited to those two hosts, and a release check (npm run package) fails if any other script uses fetch, XMLHttpRequest, WebSocket or eval, if background.js names any other web address, or if a permission beyond storage, alarms and notifications is requested. To see the notifications without a student login, open Settings, Notifications, and press "Send a test notification".
 ```
 
 ## Images

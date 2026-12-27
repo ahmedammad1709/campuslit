@@ -2,15 +2,16 @@
 //
 // Only active when the student has switched notifications on in settings. Every so often it looks at the same pages the student would open
 // (the LMS assignments, quizzes and lecture notes of each course, and the CMS dashboard's attendance), using the browser's own signed-in
-// session, compares them with the last look and shows a desktop notification for what is new. It never sees or stores a password,
-// never signs in, talks to no one but lms.bahria.edu.pk and cms.bahria.edu.pk, and keeps its notes in this browser only.
+// session, compares them with the last look and shows a desktop notification for what is new. It never sees or stores a password.
+// Exam mode uses it too: on an LMS page it may ask for the student's exam seating plan on the CMS, which the LMS page cannot read itself.
+// It never signs in, talks to no one but lms.bahria.edu.pk and cms.bahria.edu.pk, and keeps its notes in this browser only.
 (function () {
   'use strict';
   if (typeof importScripts === 'function') importScripts('themes.js', 'deadlines.js', 'attendance.js', 'notify-core.js', 'whatsnew.js');   // Firefox lists these in the manifest instead
   const api = globalThis.browser || globalThis.chrome;
   const B = globalThis.BahriaStudio, N = globalThis.BahriaNotify;
   const SETTINGS_KEY = 'bahriaStudioPreferences', notifyStateKey = 'bahriaNotifyState';
-  const LMS = 'https://lms.bahria.edu.pk/Student/', CMS_DASHBOARD = 'https://cms.bahria.edu.pk/Sys/Student/Dashboard.aspx', CMS_ATTENDANCE = 'https://cms.bahria.edu.pk/Sys/Student/ClassAttendance/StudentWiseAttendance.aspx';
+  const LMS = 'https://lms.bahria.edu.pk/Student/', CMS_DASHBOARD = 'https://cms.bahria.edu.pk/Sys/Student/Dashboard.aspx', CMS_SEATS = 'https://cms.bahria.edu.pk/Sys/Student/ExamSeatingPlan/ExamSeats', CMS_ATTENDANCE = 'https://cms.bahria.edu.pk/Sys/Student/ClassAttendance/StudentWiseAttendance.aspx';
   const OURS = /^https:\/\/(?:lms|cms)\.bahria\.edu\.pk\//;
   const MINUTE = 60000, HOUR = 3600000, DAY = 86400000;
   const MAX_COURSES = 12, MAX_SENT = 400, MAX_SHOWN = 6, MAX_REQUESTS = 60;
@@ -42,8 +43,8 @@
   let requests = 0;
   const pause = () => new Promise(r => setTimeout(r, 450 + Math.random() * 650));
   const touch = () => { try { return Promise.resolve(api.runtime.getPlatformInfo()).catch(() => {}); } catch (e) { return Promise.resolve(); } };   // an extension call keeps the worker awake during a long run
-  async function get(url) {
-    if (!OURS.test(url) || ++requests > MAX_REQUESTS) return { ok: false, status: 0, url, text: '', skipped: true };
+  async function get(url, single) {      // single: one page for exam mode, not part of a notifications run
+    if (!OURS.test(url) || (!single && ++requests > MAX_REQUESTS)) return { ok: false, status: 0, url, text: '', skipped: true };
     await touch();
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
     try {
@@ -211,6 +212,16 @@
     if (!was.enabled && now.enabled) exclusive(() => runCheck('enabled'));
     else if (was.enabled && !now.enabled) api.storage.local.remove(notifyStateKey);
     else if (now.enabled && JSON.stringify(was) !== JSON.stringify(now)) exclusive(async () => { const s = await loadState(); await announceDue(now, s); await saveState(s); });
+  });
+  // Exam mode on the LMS: the page (exams.js) decides when it is time and reads the answer; nothing is kept here.
+  api.runtime.onMessage.addListener((msg, sender, respond) => {
+    if (!msg || msg.bsExams !== 'seats' || sender.id !== api.runtime.id) return false;
+    (async () => {
+      const p = await readPrefs(); if (!p.enabled || !p.exams) return { done: false };
+      const res = await get(CMS_SEATS, true);
+      return res.error || res.skipped ? { done: false } : { done: true, ok: res.ok, url: res.url, text: res.text };
+    })().then(respond, () => respond({ done: false }));
+    return true;
   });
   api.runtime.onMessage.addListener((msg, sender, respond) => {
     if (!msg || typeof msg.bsNotify !== 'string' || sender.id !== api.runtime.id) return false;

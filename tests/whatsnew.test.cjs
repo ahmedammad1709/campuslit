@@ -48,6 +48,6 @@ test('the pieces are wired together: the scripts load before they are used, in b
   for (const f of ['popup.html', 'options.html']) { const h = read('extension/' + f); assert.ok(h.indexOf('whatsnew.js') > 0 && h.indexOf('whatsnew.js') < h.indexOf('storage.js'), f + ': whatsnew.js before storage.js'); }
   assert.match(read('extension/background.js'), /importScripts\([^)]*'whatsnew\.js'/, 'the Chrome worker imports it');
   assert.match(read('scripts/build.mjs'), /'notify-core\.js', 'whatsnew\.js', 'background\.js'/, 'the Firefox background scripts list it');
-  const storage = read('extension/storage.js'); assert.match(storage, /remove\(\[key, remindersKey, guideKey, newsKey, timetableKey, surveyKey\]\)/, 'Reset all settings removes the note');
+  const storage = read('extension/storage.js'); assert.match(storage, /remove\(\[key, remindersKey, guideKey, newsKey, timetableKey, examsKey, examLookKey, surveyKey\]\)/, 'Reset all settings removes the note');
   assert.ok(!('permissions' in manifest) || !manifest.permissions.some(p => /tabs|management|downloads/.test(p)), 'no new permission was needed');
 });

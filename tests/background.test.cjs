@@ -64,7 +64,7 @@ function world() {
   const emit = async (name, ...args) => { for (const f of w.listeners[name] || []) await f(...args); };
   const settle = () => new Promise(r => setTimeout(r, 20));
   const setPrefs = async notify => { await chrome.storage.local.set({ bahriaStudioPreferences: { notify } }); await settle(); };
-  const send = msg => new Promise(res => { const l = (w.listeners.message || [])[0]; l(msg, { id: 'x' }, res); });
+  const send = msg => new Promise(res => { for (const l of w.listeners.message || []) l(msg, { id: 'x' }, res); });   // every listener is asked, as in the browser
   const titles = () => w.notes.map(n => n.title);
   return { w, emit, setPrefs, settle, send, titles };
 }
@@ -75,6 +75,16 @@ test('nothing is requested while notifications are off', async () => {
   await t.emit('alarm', { name: 'bs-tick' }); await t.settle();
   assert.equal(t.w.fetched.length, 0); assert.equal(t.w.notes.length, 0);
   assert.ok(t.w.alarms['bs-tick'], 'the 15 minute timer is set up');
+});
+
+test('exam mode: the worker reads the seating plan for the LMS, that page only, also with notifications off, and never when exam mode is off', async () => {
+  const t = world(); await t.settle(); const SEATS = 'https://cms.bahria.edu.pk/Sys/Student/ExamSeatingPlan/ExamSeats';
+  let r = await t.send({ bsExams: 'seats', url: 'https://elsewhere.example/' }); assert.equal(r.done, true); assert.equal(r.url, SEATS); assert.deepEqual(t.w.fetched, [SEATS], 'an address in the message is ignored');
+  t.w.cmsSignedIn = false; r = await t.send({ bsExams: 'seats' }); assert.match(r.url, /Logins/, 'signed out: the page is told so'); t.w.cmsSignedIn = true;
+  for (let i = 0; i < 70; i++) await t.send({ bsExams: 'seats' }); assert.equal((await t.send({ bsExams: 'seats' })).done, true, 'the limit of a notifications run does not apply');
+  t.w.offline = true; assert.equal((await t.send({ bsExams: 'seats' })).done, false); t.w.offline = false;
+  const before = t.w.fetched.length; t.w.store.bahriaStudioPreferences = { exams: false }; assert.equal((await t.send({ bsExams: 'seats' })).done, false); assert.equal(t.w.fetched.length, before, 'off means no request');
+  assert.equal(t.w.notes.length, 0); assert.equal(t.w.store.bahriaNotifyState, undefined, 'the worker keeps nothing');
 });
 
 test('turning them on makes a silent first look at every course; later changes are announced once', async () => {

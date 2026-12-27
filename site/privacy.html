@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy · Campuslit</title>
-<meta name="description" content="The Campuslit privacy policy: what the extension reads, what it stores on your device, and what it never does. No accounts, no analytics, no network requests.">
+<meta name="description" content="The Campuslit privacy policy: what the extension reads, what it stores on your device, and what it never does. No accounts, no analytics, nothing sent to anyone.">
 <meta name="theme-color" content="#f6f8fd">
 <link rel="canonical" href="https://campuslit-bu.vercel.app/privacy">
 <link rel="icon" href="assets/favicon.png" type="image/png">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Campuslit">
 <meta property="og:url" content="https://campuslit-bu.vercel.app/privacy">
 <meta property="og:title" content="Campuslit Privacy Policy">
-<meta property="og:description" content="No accounts, no analytics, no network requests. What Campuslit stores on your device, and what it never does.">
+<meta property="og:description" content="No accounts, no analytics, nothing sent to anyone. What Campuslit stores on your device, and what it never does.">
 <meta property="og:image" content="https://campuslit-bu.vercel.app/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
@@ -44,7 +44,7 @@
       <p class="kicker">Legal</p>
       <h1>Privacy Policy</h1>
       <p>Campuslit is built so that your information stays with you. This page explains exactly what the extension and this website do with it.</p>
-      <div class="doc-meta"><span>Effective 7 November 2026</span><span>Applies to the Campuslit extension 1.1 and this website</span><span>Version history is public on GitHub</span></div>
+      <div class="doc-meta"><span>Effective 27 December 2026</span><span>Applies to the Campuslit extension 1.1 and this website</span><span>Version history is public on GitHub</span></div>
     </div>
   </div>
 
@@ -72,10 +72,10 @@
       <section id="glance" class="glance">
         <h2>At a glance</h2>
         <ul class="list">
-          <li><b>No accounts, no analytics, no tracking.</b> Campuslit has no server of its own and sends nothing to us or to anyone else. Out of the box it makes no network requests at all. It asks a portal for a file only when you press Preview on it or Download all (those files, with your own sign-in, kept in memory until the zip is saved or the window is closed and never sent anywhere), reads your quiz and assignment marks pages only when you press Marks overview (once per course, with your own sign-in, shown in the window and not stored), and reads portal pages in the background only if you turn on the optional notifications. Everything uses your own signed-in session on the two Bahria portals, and nothing goes anywhere else.</li>
+          <li><b>No accounts, no analytics, no tracking.</b> Campuslit has no server of its own and sends nothing to us or to anyone else. Out of the box it makes one kind of request: for Exam mode, while you have a signed-in portal page open, it asks the CMS for your own Exam Seating Plan page every few hours (more often while it gets no answer or you are signed out of the CMS). You can switch that off in Settings, and then it makes no requests by itself. It asks a portal for a file only when you press Preview on it or Download all (those files, with your own sign-in, kept in memory until the zip is saved or the window is closed and never sent anywhere), reads your quiz and assignment marks pages only when you press Marks overview (once per course, with your own sign-in, shown in the window and not stored), and reads portal pages in the background only if you turn on the optional notifications. Everything uses your own signed-in session on the two Bahria portals, and nothing goes anywhere else.</li>
           <li><b>It never reads your password</b> or anything you type into a form on the portals. On evaluation forms it can, only if you ask it to, remember the choices you ticked on the questions that are not ratings.</li>
           <li><b>It runs only on <code>cms.bahria.edu.pk</code> and <code>lms.bahria.edu.pk</code></b>, the student portals of Bahria University, and nowhere else.</li>
-          <li><b>What it keeps stays on your device:</b> your appearance choices, an optional short note of open assignments so reminders work, which tips you have seen, your classes (the day, time, title and room of each class from the time table you open, so the dashboards can show your next class; the setting can turn it off and forget it), and, after an update, the version you updated from so What’s new shows only once.</li>
+          <li><b>What it keeps stays on your device:</b> your appearance choices, an optional short note of open assignments so reminders work, which tips you have seen, your classes (the day, time, title and room of each class from the time table you open, so the dashboards can show your next class; the setting can turn it off and forget it), your papers during exams (course, date, time, session, room and seat, deleted by itself after the last one), and, after an update, the version you updated from so What’s new shows only once.</li>
           <li><b>You are in control.</b> Switch it off, forget what it remembers, or remove it, and everything it saved goes with it. The one note it can keep about your assignments expires by itself after 150 days.</li>
         </ul>
       </section>
@@ -97,6 +97,7 @@
             <tr><td>Assignment titles, deadlines and whether each is submitted</td><td>LMS Assignments page</td><td>The Due soon card, the status under each deadline and the reminder</td></tr>
             <tr><td>Attendance hours and credit hours</td><td>CMS dashboard and Attendance page</td><td>Attendance bars and the planner</td></tr>
             <tr><td>Your class schedule</td><td>CMS Time Table page</td><td>The week calendar, and the calendar file you can download</td></tr>
+            <tr><td>Your exam seating plan: papers, dates, times, rooms and seats, and whether a survey is not completed or a fee is marked as owed</td><td>CMS Exam Seating Plan page</td><td>The next paper card, the notes on that page, and the calendar file you can download. Survey and fee status are only shown on that page, never kept</td></tr>
             <tr><td>The names and addresses of the links in the portal&rsquo;s menu</td><td>Both portals</td><td>Quick search</td></tr>
           </tbody>
         </table></div>
@@ -113,6 +114,7 @@
             <tr><td>Appearance settings</td><td>Your theme and any custom theme you design (its name and colours), font, text size, spacing, corner roundness, background and motion options, sidebar width, Week or List time table choice, whether the Due soon card is folded, semester length, and your on/off choices for the CMS, the LMS and each feature</td><td>Until you reset them or remove the extension</td><td>Settings &rsaquo; Privacy &amp; data &rsaquo; Reset all settings</td></tr>
             <tr><td>Assignment reminder note <em>(optional, on by default)</em></td><td>For each course: its name, the semester, and the titles and deadlines of assignments you have not submitted. It is used only to show a reminder on other LMS pages</td><td>Each entry is deleted automatically after 150 days. A reminder you close is hidden for 8 hours</td><td>Turn reminders off (this deletes it) or press Forget remembered assignments in Settings &rsaquo; Portals</td></tr>
             <tr><td>Notification note <em>(optional, off by default)</em></td><td>Only if you turn notifications on: for each course, the titles, marks and deadlines of assignments, quizzes and lecture notes; your present and absent hours for each course; when each portal sign-in was last seen working or ended (so the settings can show how long it lasts); and the notifications already shown</td><td>Until you turn notifications off, forget it, or remove the extension. Notices already shown are forgotten after 30 days</td><td>Settings &rsaquo; Notifications &rsaquo; Forget what it remembers, or turn notifications off</td></tr>
+            <tr><td>Exam note <em>(optional, on by default)</em></td><td>Read from your Exam Seating Plan while papers are coming up: the semester and exam type, and the course, date, time, session, room, row and column of each paper. Never your name, enrollment, fee or survey status. Used to show your next paper and to pause the Next class card on exam days. Beside it: when the plan was last looked at, how that went, and whether you hid the tip about it</td><td>Deleted automatically after the day of your last paper, the next time you open either portal</td><td>Turn Exam mode off (this deletes it) or press Forget saved exams in Settings &rsaquo; Portals</td></tr>
             <tr><td>Evaluation form answers <em>(optional, off by default)</em></td><td>Only if you tick &ldquo;Remember&rdquo; on an evaluation form: your choices on the questions that are not ratings, such as attendance, full or part time, disability, gender, age group and campus. Used only to tick them again on your next form</td><td>Until you untick the box, reset all settings or remove the extension</td><td>Untick the box on any evaluation form, or Settings &rsaquo; Privacy &amp; data &rsaquo; Reset all settings</td></tr>
             <tr><td>Tip flags</td><td>A few yes/no facts: whether the welcome was shown, whether a tour replay was requested, and which one-time hints you dismissed</td><td>Until you reset them or remove the extension</td><td>Settings &rsaquo; Guide &rsaquo; Show the hints again, or Reset all settings</td></tr>
           </tbody>
@@ -123,7 +125,7 @@
       <section id="never">
         <h2><small>4</small>What it never does</h2>
         <ul class="list">
-          <li>It never sends anything to us or to anyone else. Its security policy allows connections only to the two portals, and each release is checked to confirm that no code can reach anywhere else. With notifications off, it makes no requests at all.</li>
+          <li>It never sends anything to us or to anyone else. Its security policy allows connections only to the two portals, and each release is checked to confirm that no code can reach anywhere else. With Exam mode and notifications off, it makes no requests by itself.</li>
           <li>It never collects, sells, shares or profiles personal information, and it shows no ads.</li>
           <li>It never changes your marks, your submissions or the data the university shows you. It changes only how pages look and adds helpers on top.</li>
           <li>It never loads code or fonts from the internet. Everything it needs is inside the extension.</li>

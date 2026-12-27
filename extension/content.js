@@ -38,9 +38,16 @@
     if (window !== window.top || !settings.notify.enabled || !inside.test(location.pathname)) return;
     try { const sent = api.runtime.sendMessage({ bsNotify: 'visit', portal: site }); if (sent && sent.catch) sent.catch(() => {}); } catch (e) { /* the worker is not there */ }
   }
-  api.storage.local.get(key).then(data => { settings = BahriaStudio.normalize(data[key]); loaded = true; render(); visit(); }).catch(() => { /* Leave the original portal intact if storage is unavailable. */ });
+  // Exam mode reads the student's own seating plan when a signed-in page is open (see exams.js, which decides whether it is time to).
+  function exams() {
+    if (!globalThis.BahriaExams || !settings.enabled || !settings[site] || !settings.exams || window !== window.top || !inside.test(location.pathname)) return;
+    if (site === 'lms' && (api.extension || {}).inIncognitoContext) return;      // the worker would answer with the normal window's sign-in
+    const fresh = site === 'cms' && /^https?:\/\/cms\.bahria\.edu\.pk\/logins\//i.test(document.referrer);
+    BahriaExams.power(true); BahriaExams.look(site, fresh);
+  }
+  api.storage.local.get(key).then(data => { settings = BahriaStudio.normalize(data[key]); loaded = true; render(); visit(); exams(); }).catch(() => { /* Leave the original portal intact if storage is unavailable. */ });
   api.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes[key]) { settings = BahriaStudio.normalize(changes[key].newValue); loaded = true; render(); }
+    if (area === 'local' && changes[key]) { settings = BahriaStudio.normalize(changes[key].newValue); loaded = true; render(); exams(); }
   });
   system.addEventListener('change', render);
   document.addEventListener('DOMContentLoaded', render, { once: true });

@@ -356,12 +356,80 @@
   // "Next class" on the dashboard, from the time table you have opened before (see nextclass.js). Switched off by the setting, which also forgets the note.
   const NC = () => globalThis.BahriaNextClass || null;
   const TIMETABLE_URL = 'https://cms.bahria.edu.pk/Sys/Student/CourseRegistration/TimeTable.aspx';
-  let nextOn = true;
+  let nextOn = true, examsOn = true;
+  // ---------- Exam mode (see exams.js): the next paper on the dashboard and the Time Table page, and a clearer seating plan ----------
+  const EX = () => globalThis.BahriaExams || null;
+  const dashboardRow = () => { const panel = document.querySelector('#pageContent .notification-container'); return panel && (panel.closest('.row') || panel.closest('.sd-row')); };
+  let examWatching = false, ttEvents = null, examPlan = null;
+  function exams() {
+    const lib = EX(); if (!lib) return;
+    lib.power(examsOn);
+    if (!examWatching) { examWatching = true; lib.watch(() => { if (document.documentElement.dataset.bahriaStudio !== 'cms') return; try { examTimetable(); } catch (e) { /* the page stays as it was */ } try { examRows(); } catch (e) { /* same */ } }); }
+    examsPage(); examTimetable();
+    const seats = document.querySelector(lib.TABLE), calendar = document.getElementById('BodyPH_updatePanelCalendar');
+    if (seats) lib.mount(document, { link: null, place(node) { const t = document.querySelector(lib.TABLE); if (!t) return false; (t.closest('.table-responsive') || t).before(node); return true; } });
+    else if (calendar) lib.mount(document, { link: lib.PAGE, place(node) { const bar = document.querySelector('.bs-tt > .bs-tt-bar'), host = document.getElementById('BodyPH_updatePanelCalendar'); if (bar) bar.after(node); else if (host && document.readyState !== 'loading') host.prepend(node); else return false; return true; } });
+    else lib.mount(document, { link: lib.PAGE, place(node) { const row = dashboardRow(); if (!row) return false; (document.querySelector('.bs-next:not(.bs-exam)') || row).before(node); return true; } });
+  }
+  // On exam days the Time Table page keeps the week itself but drops the two places that announce the next class: Campuslit's line and the portal's Today card.
+  function examTimetable() {
+    const lib = EX(); if (!lib) return;
+    const line = document.querySelector('.bs-tt-next'), list = document.getElementById('ttToday'), card = list && list.closest('.tt-card');
+    if (!line && !card) return;
+    const best = ttEvents ? nextClass(ttEvents) : null, now = lib.now(), day = Math.floor((now + 18000000) / 86400000) * 86400000 - 18000000;
+    const classPaused = lib.pauses(best ? day + best.offset * 86400000 + best.e.start * 60000 : undefined), today = lib.pauses();
+    if (line) line.hidden = !lib.isLoaded() || classPaused;
+    if (card) { if (today || (classPaused && !list.querySelector('.tt-today-item'))) mark(card, 'data-bs-exam-off'); else card.removeAttribute('data-bs-exam-off'); }
+  }
+  function examsPage() {
+    const lib = EX(); if (!lib || document.readyState === 'loading') return;      // wait for the whole table
+    const table = document.querySelector(lib.TABLE);
+    if (!table) { examPlan = null; return; }
+    if (examPlan && examPlan.table === table && document.querySelector('.bs-exam-tools')) return;
+    const plan = lib.readPage(document); if (!plan) return;                       // not what was expected: the portal's page stays as it is
+    document.querySelectorAll('.bs-exam-tools').forEach(n => { n.remove(); owned.delete(n); });
+    examPlan = { table, plan };
+    if (plan.semester || plan.papers.length) lib.remember(plan).catch(() => { /* the dashboards just will not know */ });
+    // what the portal says about surveys and fees, in the right colour ("Yes" is good news in most tables, not in this column)
+    const say = [], names = { surveys: [], defaulter: [] };
+    plan.rows.forEach(r => {
+      const survey = r.cells.surveys && r.cells.surveys.textContent.trim(), owing = r.cells.defaulter && r.cells.defaulter.textContent.trim();
+      if (survey && !/^(?:completed?|n\/?a|none|-)$/i.test(survey)) { mark(r.cells.surveys, 'data-bs-status', 'warn'); names.surveys.push(r.title); }
+      if (/^yes$/i.test(owing || '')) { mark(r.cells.defaulter, 'data-bs-status', 'bad'); names.defaulter.push(r.title); }
+    });
+    if (names.surveys.length) say.push('Surveys not completed: ' + names.surveys.join(', ') + '.');
+    if (names.defaulter.length) say.push('Marked as fee defaulter: ' + names.defaulter.join(', ') + '. Check this with the university before that paper.');
+    const tools = make('div', 'bs-exam-tools');
+    if (say.length) { const note = make('p', 'bs-exam-warn', say.join(' ')); note.setAttribute('role', 'note'); tools.append(note); }
+    const cal = CAL(), message = make('p', 'bs-tt-exportmsg'); message.hidden = true; message.setAttribute('role', 'status');
+    if (cal && cal.buildExams && cal.buildExams(plan.papers, { semester: plan.semester, type: plan.type, length: lib.lengthOf(plan.type), now: lib.now() }).ok) {
+      const button = make('button', 'bs-tt-export', 'Add to calendar'); button.type = 'button';
+      button.addEventListener('click', () => {
+        const built = cal.buildExams(plan.papers, { semester: plan.semester, type: plan.type, length: lib.lengthOf(plan.type), now: lib.now() });
+        message.hidden = false; message.dataset.bad = built.ok ? 'false' : 'true';
+        if (!built.ok) { message.textContent = built.error; return; }
+        try { download(built.text, cal.examFileName(plan.semester, plan.type)); } catch (e) { message.dataset.bad = 'true'; message.textContent = 'Could not create the calendar file. Please try again.'; return; }
+        message.textContent = 'Downloaded ' + built.count + (built.count === 1 ? ' paper' : ' papers') + ', each with a reminder the evening before and two hours before. Open the file to add them. If a room changes, download it again: it updates them instead of adding copies.';
+      });
+      tools.append(button);
+    }
+    tools.append(message);
+    (table.closest('.table-responsive') || table).before(tools);
+    examRows();
+  }
+  // Which paper is next, which are over, and which have no date (labs), marked on the rows. The rows themselves are never moved or changed.
+  function examRows() {
+    const lib = EX(); if (!lib || !examPlan || !examPlan.table.isConnected) return;
+    const now = lib.now(), length = lib.lengthOf(examPlan.plan.type) * 60000;
+    const rows = examPlan.plan.rows.map(r => { if (!r.paper) return { ...r, end: NaN }; const day = lib.dayStart(r.paper.date), timed = r.paper.start !== null, start = day + (timed ? r.paper.start * 60000 : 0); return { ...r, start, end: timed ? start + length : day + 86400000 }; });
+    const next = rows.filter(r => r.end > now).sort((a, b) => a.start - b.start)[0];
+    rows.forEach(r => { const want = !r.paper ? 'none' : r.end <= now ? 'done' : r === next ? 'next' : 'later'; if (r.tr.getAttribute('data-bs-exam-row') !== want) mark(r.tr, 'data-bs-exam-row', want); });
+  }
   function dashboardNext() {
     const lib = NC(); if (!lib) return;
     lib.mount(document, {
       on: nextOn, suggest: { href: TIMETABLE_URL },
-      place(node) { const panel = document.querySelector('#pageContent .notification-container'), row = panel && (panel.closest('.row') || panel.closest('.sd-row')); if (!row) return false; row.before(node); return true; }
+      place(node) { const row = dashboardRow(); if (!row) return false; row.before(node); return true; }
     });
   }
   const longDate = ymd => { const m = /^(\d{4})(\d{2})(\d{2})$/.exec(ymd || ''); return m ? +m[3] + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+m[2] - 1] + ' ' + m[1] : ''; };
@@ -429,6 +497,7 @@
     if (!schedule) return;   // leave the original grid in place
     if (nextOn && NC()) NC().remember(schedule).catch(() => { /* the card just will not know this time table */ });
     const { events, step } = schedule;
+    ttEvents = events;
     const used = DAY_ORDER.filter(d => events.some(e => e.day === d) || (d >= 1 && d <= 5));
     const from = Math.floor(Math.min(...events.map(e => e.start)) / 60) * 60;
     const to = Math.ceil(Math.max(...events.map(e => e.end)) / 60) * 60;
@@ -586,18 +655,20 @@
     const root = document.documentElement;
     if (!document.body) return;
     if (settings && Number.isFinite(settings.semesterWeeks)) weeks = settings.semesterWeeks;
-    nextOn = !(settings && settings.nextClass === false);
+    nextOn = !(settings && settings.nextClass === false); examsOn = !(settings && settings.exams === false);
     if (shownWeeks !== null && shownWeeks !== weeks) { document.querySelectorAll('.bs-att, .bs-plan').forEach(n => { n.remove(); owned.delete(n); }); shownWeeks = null; }
     // Each feature runs on its own: if one fails on an unexpected page, the others (and the page itself) carry on untouched.
     [markCurrent,
       () => document.querySelectorAll('#pageAlerts_up .alert').forEach(a => mark(a, 'role', 'alert')),
-      rail, mountResizer, dashboardAttendance, dashboardNext, attendancePage, statuses, timetable, todayLive, landing, emblem,
+      rail, mountResizer, dashboardAttendance, dashboardNext, attendancePage, timetable, exams, statuses, todayLive, landing, emblem,
       () => globalThis.BahriaSurvey?.mount()
     ].forEach(step => { try { step(); } catch (e) { /* ignore */ } });
     void root;
   }
   function disable() {
     if (NC()) NC().unmount();
+    if (EX()) EX().unmount();
+    ttEvents = null; examPlan = null;
     globalThis.BahriaSurvey?.unmount();
     opened.splice(0).forEach(({ group, toggle }) => { group.classList.remove('in'); group.removeAttribute('aria-expanded'); group.removeAttribute('data-bs-opened'); if (toggle) { toggle.classList.add('collapsed'); toggle.setAttribute('aria-expanded', 'false'); } });
     owned.forEach(node => node.remove()); owned.clear();
